@@ -173,7 +173,7 @@ function handleHartFrame(f) {
     const u = window.HART_UNITS[currentUnitCode] || '';
     document.getElementById('lrvRead').textContent = `${lrv.toFixed(3)} ${u}`;
     document.getElementById('urvRead').textContent = `${urv.toFixed(3)} ${u}`;
-    document.getElementById('dampRead').textContent = `${damp.toFixed(2)} s`;
+    const tf=f.data[1];const el=document.getElementById('tfRead');if(el)el.textContent=tf===1?'SQUARE ROOT':'LINEAR';document.getElementById('dampRead').textContent = `${damp.toFixed(2)} s`;
     document.getElementById('inLrv').value = lrv;
     document.getElementById('inUrv').value = urv;
     document.getElementById('inDamp').value = damp;
@@ -183,3 +183,9 @@ function handleHartFrame(f) {
 }
 document.addEventListener('deviceready', () => { populateUnitSelect(); refreshBtDevices(); }, false);
 window.addEventListener('load', () => { populateUnitSelect(); setTimeout(refreshBtDevices, 800); });
+
+function writeTransferFunc() {
+  const c = parseInt(document.getElementById('selTf').value, 10);
+  sendHartFrame(window.HART.buildLongFrame(47, [c]), 'Cmd 47 TransferFunc=' + c);
+  setTimeout(readRange, 600);
+}

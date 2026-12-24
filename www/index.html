@@ -85,6 +85,7 @@
       <div class="row"><input type="number" step="any" id="inDamp" placeholder="Damping (sec)" /><button class="btn-primary" style="min-width:110px" onclick="writeDamping()">Write Damp</button></div>
     </div>
   </div>
+  <div class="card"><div class="ctitle"><span>4. Transfer Function (Cmd 47)</span><span id="tfRead" style="color:#00d2ff">---</span></div><div class="row"><select id="selTf"><option value="0">Linear (0)</option><option value="1">Square Root &radic; (1)</option></select><button class="btn-primary" style="min-width:110px" onclick="writeTransferFunc()">Write Func</button></div></div>
   <div id="tab-calib" class="tab-pane" style="display:none">
     <div class="card">
       <div class="ctitle"><span>1. Zero &amp; Span Calibration</span></div>
