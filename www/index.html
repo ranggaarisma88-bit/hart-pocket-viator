@@ -57,6 +57,8 @@
         <div class="met"><div class="mlbl">URV (20 mA)</div><div class="mval" id="urvRead">100.000</div></div>
         <div class="met"><div class="mlbl">Secondary Var (SV)</div><div class="mval" id="svVal">---</div></div>
         <div class="met"><div class="mlbl">Damping Time</div><div class="mval" id="dampRead">0.00 s</div></div>
+        <div class="met"><div class="mlbl">Sensor LSL / USL</div><div class="mval" id="uslRead">---</div></div>
+        <div class="met"><div class="mlbl">Min Span</div><div class="mval" id="minSpanRead">---</div></div>
       </div>
     </div>
     <div class="card">
@@ -105,7 +107,7 @@
   <div id="tab-diag" class="tab-pane" style="display:none">
     <div class="card">
       <div class="ctitle"><span>Device Service &amp; Raw HART Monitor</span><button class="btn-outline" style="padding:3px 8px;font-size:10px" onclick="document.getElementById('logBox').textContent=''">Clear</button></div>
-      <div class="row" style="margin-bottom:8px"><button class="btn-outline" style="flex:1" onclick="sendHartFrame(window.HART.buildLongFrame(48),'Cmd 48 Diag')">Read Status (Cmd 48)</button><button class="btn-danger" style="flex:1" onclick="deviceReset()">Soft Reset (Cmd 42)</button></div>
+      <div class="row" style="margin-bottom:8px"><button class="btn-outline" style="flex:1" onclick="sendHartFrame(window.HART.buildLongFrame(48),'Cmd 48 Diag')">Read Status (Cmd 48)</button><button class="btn-primary" style="flex:1" onclick="scanMultiDrop()">Scan 0-15</button><button class="btn-danger" style="flex:1" onclick="deviceReset()">Soft Reset (Cmd 42)</button></div>
       <div id="logBox" class="log">Ready.</div>
     </div>
   </div>

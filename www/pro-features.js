@@ -208,3 +208,21 @@ window.addEventListener('DOMContentLoaded', () => {
     };
   }
 });
+
+function readSensorLimits() {
+  sendHartFrame(window.HART.buildLongFrame(14), 'Cmd 14 Sensor Limits');
+}
+
+function scanMultiDrop() {
+  if (!isConnected) { showToast('Connect Viator first', 'warn'); return; }
+  showToast('Scanning HART Addresses 0..15...', 'info');
+  let addr = 0;
+  const tmr = setInterval(() => {
+    if (addr > 15 || window._foundDevice) { clearInterval(tmr); return; }
+    const f = new Uint8Array([0xFF,0xFF,0xFF,0xFF,0xFF, 0x02, addr & 0x0F, 0x00, 0x00, 0x02 ^ (addr & 0x0F)]);
+    sendHartFrame(f, 'Scan Addr ' + addr);
+    addr++;
+  }, 350);
+}
+
+(function(){const orig=window.handleHartFrame;window.handleHartFrame=function(f){if(orig)orig(f);if(f.cmd===0&&f.respCode===0){window._foundDevice=true;setTimeout(readSensorLimits,1750);}if(f.cmd===14&&f.data.length>=16&&f.respCode===0){const u=window.HART_UNITS[f.data[3]]||"";const usl=window.HART.bytesToFloat(f.data[4],f.data[5],f.data[6],f.data[7]);const lsl=window.HART.bytesToFloat(f.data[8],f.data[9],f.data[10],f.data[11]);const ms=window.HART.bytesToFloat(f.data[12],f.data[13],f.data[14],f.data[15]);const el1=document.getElementById("uslRead"),el2=document.getElementById("minSpanRead");if(el1)el1.textContent=lsl.toFixed(1)+".."+usl.toFixed(1)+" "+u;if(el2)el2.textContent=ms.toFixed(2)+" "+u;}};})();
