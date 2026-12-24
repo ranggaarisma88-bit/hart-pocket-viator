@@ -36,7 +36,7 @@
   <div class="header"><div><div class="title">HART POCKET VIATOR</div><div class="subtitle">Field Communicator &bull; Mactek BT</div></div><div id="connBadge" class="badge">DISCONNECTED</div></div>
   <div class="card">
     <div class="row"><select id="btSelect"><option value="">-- Tap Refresh --</option></select><button class="btn-outline" onclick="refreshBtDevices()">Refresh</button><button id="btnConnect" class="btn-primary" style="min-width:88px" onclick="toggleConnect()">Connect</button></div>
-    <div class="row" style="margin-top:8px"><button class="btn-green" style="flex:1" onclick="scanHartDevice()">Scan Device (Cmd 0)</button><button id="btnPoll" class="btn-outline" style="min-width:96px" onclick="toggleLivePoll()">Live: OFF</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn-green" style="flex:1" onclick="scanHartDevice()">Scan Device (Cmd 0)</button><button id="btnPoll" class="btn-outline" style="min-width:96px" onclick="toggleLivePoll()">Live: OFF</button><button class="btn-outline" style="padding:9px 10px" onclick="toggleDemoMode()">Demo</button></div>
   </div>
   <div class="nav-bar">
     <button class="nav-btn active" onclick="switchTab('online',this)">ONLINE</button>
@@ -48,7 +48,7 @@
     <div class="card">
       <div class="card-title"><span>Process Variables</span><span id="devMfr" style="color:var(--accent)">No Device</span></div>
       <div class="pv-box"><div style="font-size:11px;color:var(--muted);margin-bottom:2px" id="devTag">TAG: --------</div><span class="pv-val" id="pvVal">0.000</span><span class="pv-unit" id="pvUnit">---</span></div>
-      <div class="grid-2">
+      <div style="background:#080d16;border:1px solid var(--border);border-radius:8px;height:10px;overflow:hidden;margin-bottom:10px"><div id="maBarFill" style="height:100%;width:0%;background:linear-gradient(90deg,#00d2ff,#10b981);transition:width .35s"></div></div><div class="grid-2">
         <div class="metric"><div class="metric-lbl">Loop Current</div><div class="metric-val" id="maVal">4.000 mA</div></div>
         <div class="metric"><div class="metric-lbl">% of Range</div><div class="metric-val" id="pctVal">0.00 %</div></div>
         <div class="metric"><div class="metric-lbl">LRV (4 mA)</div><div class="metric-val" id="lrvRead">0.000</div></div>
@@ -57,7 +57,7 @@
         <div class="metric"><div class="metric-lbl">Damping Time</div><div class="metric-val" id="dampRead">0.00 s</div></div>
       </div>
     </div>
-  <div id="tab-config" class="tab-pane" style="display:none">
+  <div class="card"><div class="card-title"><span>Oscilloscope Trend <span style="color:#00d2ff">&bull;PV</span> <span style="color:#10b981">--mA</span></span><div class="row" style="gap:4px"><button id="btnFreezeTrend" class="btn-outline" style="padding:3px 7px;font-size:10px" onclick="toggleFreezeTrend()">FREEZE</button><button class="btn-outline" style="padding:3px 7px;font-size:10px" onclick="clearTrendChart()">CLR</button></div></div><div id="trendStats" style="font-family:monospace;font-size:10px;color:#94a3b8;margin-bottom:6px">Touch chart to inspect • Min: --- | Max: ---</div><canvas id="trendCanvas" style="width:100%;height:175px;background:#070c15;border:1px solid #1e3a5f;border-radius:10px;display:block;touch-action:none"></canvas></div></div><div id="tab-config" class="tab-pane" style="display:none">
     <div class="card">
       <div class="card-title"><span>1. Tag &amp; Engineering Unit</span></div>
       <div class="row" style="margin-bottom:8px"><input type="text" id="inTag" maxlength="8" placeholder="Short Tag (8 chars)" /><button class="btn-primary" style="min-width:105px" onclick="writeTag()">Write Tag</button></div>
