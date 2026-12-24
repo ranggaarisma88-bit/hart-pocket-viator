@@ -7,63 +7,98 @@
   <style>
     :root{--bg:#0b111b;--card:#131c2b;--border:#23324a;--accent:#00d2ff;--accent2:#10b981;--warn:#f59e0b;--danger:#ef4444;--text:#e2e8f0;--muted:#8fa3bf}
     *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-    body{margin:0;background:var(--bg);color:var(--text);padding:14px 14px 36px}
-    .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-    .title{font-size:18px;font-weight:800;color:#fff}.subtitle{font-size:11px;color:var(--accent);font-weight:600}
+    body{margin:0;background:var(--bg);color:var(--text);padding:12px 12px 30px}
+    .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .title{font-size:17px;font-weight:800;color:#fff}.subtitle{font-size:11px;color:var(--accent);font-weight:600}
     .badge{padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700;background:#1e293b;color:var(--muted);border:1px solid var(--border)}
     .badge.connected{background:rgba(16,185,129,.16);color:#34d399;border-color:#10b981}
-    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
-    .card-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+    .card-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
     .row{display:flex;gap:8px;align-items:center}
-    select,input{width:100%;background:#0a0f18;color:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:14px;outline:none}
-    button{border:none;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer}
-    .btn-primary{background:var(--accent);color:#04131f}.btn-green{background:var(--accent2);color:#031c13}.btn-danger{background:var(--danger);color:#fff}
+    select,input{width:100%;background:#0a0f18;color:#fff;border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:14px;outline:none}
+    button{border:none;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer}
+    .btn-primary{background:var(--accent);color:#04131f}.btn-green{background:var(--accent2);color:#031c13}.btn-warn{background:var(--warn);color:#1a1000}.btn-danger{background:var(--danger);color:#fff}
     .btn-outline{background:transparent;color:var(--text);border:1px solid var(--border)}
+    .nav-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#090e17;padding:5px;border-radius:12px;border:1px solid var(--border);margin-bottom:10px}
+    .nav-btn{background:transparent;color:var(--muted);padding:8px 4px;border-radius:8px;font-size:11px;font-weight:800;letter-spacing:.3px}
+    .nav-btn.active{background:var(--accent);color:#04131f}
     .pv-box{background:linear-gradient(145deg,#0d1626,#111f35);border:1px solid #1e3a5f;border-radius:12px;padding:14px;text-align:center;margin-bottom:10px}
-    .pv-val{font-size:32px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}.pv-unit{font-size:15px;font-weight:700;color:var(--accent);margin-left:4px}
+    .pv-val{font-size:34px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}.pv-unit{font-size:15px;font-weight:700;color:var(--accent);margin-left:4px}
     .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .metric{background:#0b121e;border:1px solid var(--border);border-radius:10px;padding:9px 10px}
-    .metric-lbl{font-size:10px;color:var(--muted);text-transform:uppercase}.metric-val{font-size:15px;font-weight:700;color:#fff;margin-top:2px}
-    .chip-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
-    .chip{padding:8px 4px;font-size:12px;background:#0b121e;color:var(--text);border:1px solid var(--border);border-radius:8px;font-weight:700}
-    .log-box{background:#070b12;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:monospace;font-size:11px;color:#7dd3fc;height:115px;overflow-y:auto;white-space:pre-wrap}
+    .metric{background:#0b121e;border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+    .metric-lbl{font-size:10px;color:var(--muted);text-transform:uppercase}.metric-val{font-size:14px;font-weight:700;color:#fff;margin-top:2px}
+    .chip-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+    .chip{padding:8px 2px;font-size:11px;background:#0b121e;color:var(--text);border:1px solid var(--border);border-radius:8px;font-weight:700}
+    .log-box{background:#070b12;border:1px solid var(--border);border-radius:10px;padding:10px;font-family:monospace;font-size:11px;color:#7dd3fc;height:180px;overflow-y:auto;white-space:pre-wrap}
   </style>
 </head>
 <body>
-  <div class="header"><div><div class="title">HART POCKET VIATOR</div><div class="subtitle">Field Communicator &bull; Mactek Bluetooth</div></div><div id="connBadge" class="badge">DISCONNECTED</div></div>
+  <div class="header"><div><div class="title">HART POCKET VIATOR</div><div class="subtitle">Field Communicator &bull; Mactek BT</div></div><div id="connBadge" class="badge">DISCONNECTED</div></div>
   <div class="card">
-    <div class="card-title"><span>1. Bluetooth Modem (Viator)</span><button class="btn-outline" style="padding:4px 9px;font-size:11px" onclick="refreshBtDevices()">Refresh</button></div>
-    <div class="row"><select id="btSelect"><option value="">-- Tap Refresh --</option></select><button id="btnConnect" class="btn-primary" style="min-width:96px" onclick="toggleConnect()">Connect</button></div>
-    <div class="row" style="margin-top:8px"><button class="btn-green" style="flex:1" onclick="scanHartDevice()">Scan HART (Cmd 0)</button><button id="btnPoll" class="btn-outline" style="min-width:105px" onclick="toggleLivePoll()">Live: OFF</button></div>
+    <div class="row"><select id="btSelect"><option value="">-- Tap Refresh --</option></select><button class="btn-outline" onclick="refreshBtDevices()">Refresh</button><button id="btnConnect" class="btn-primary" style="min-width:88px" onclick="toggleConnect()">Connect</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn-green" style="flex:1" onclick="scanHartDevice()">Scan Device (Cmd 0)</button><button id="btnPoll" class="btn-outline" style="min-width:96px" onclick="toggleLivePoll()">Live: OFF</button></div>
   </div>
-  <div class="card">
-    <div class="card-title"><span>2. Live Process &amp; Device Info</span><span id="devMfr" style="color:var(--accent);font-size:11px">No Device</span></div>
-    <div class="pv-box"><div style="font-size:11px;color:var(--muted);margin-bottom:2px" id="devTag">TAG: --------</div><span class="pv-val" id="pvVal">0.000</span><span class="pv-unit" id="pvUnit">---</span></div>
-    <div class="grid-2">
-      <div class="metric"><div class="metric-lbl">Loop Current</div><div class="metric-val" id="maVal">4.000 mA</div></div>
-      <div class="metric"><div class="metric-lbl">% of Range</div><div class="metric-val" id="pctVal">0.00 %</div></div>
-      <div class="metric"><div class="metric-lbl">LRV (4 mA)</div><div class="metric-val" id="lrvRead">0.000</div></div>
-      <div class="metric"><div class="metric-lbl">URV (20 mA)</div><div class="metric-val" id="urvRead">100.000</div></div>
+  <div class="nav-bar">
+    <button class="nav-btn active" onclick="switchTab('online',this)">ONLINE</button>
+    <button class="nav-btn" onclick="switchTab('config',this)">CONFIG</button>
+    <button class="nav-btn" onclick="switchTab('calib',this)">CALIBRATE</button>
+    <button class="nav-btn" onclick="switchTab('diag',this)">DIAG/LOG</button>
+  </div>
+  <div id="tab-online" class="tab-pane">
+    <div class="card">
+      <div class="card-title"><span>Process Variables</span><span id="devMfr" style="color:var(--accent)">No Device</span></div>
+      <div class="pv-box"><div style="font-size:11px;color:var(--muted);margin-bottom:2px" id="devTag">TAG: --------</div><span class="pv-val" id="pvVal">0.000</span><span class="pv-unit" id="pvUnit">---</span></div>
+      <div class="grid-2">
+        <div class="metric"><div class="metric-lbl">Loop Current</div><div class="metric-val" id="maVal">4.000 mA</div></div>
+        <div class="metric"><div class="metric-lbl">% of Range</div><div class="metric-val" id="pctVal">0.00 %</div></div>
+        <div class="metric"><div class="metric-lbl">LRV (4 mA)</div><div class="metric-val" id="lrvRead">0.000</div></div>
+        <div class="metric"><div class="metric-lbl">URV (20 mA)</div><div class="metric-val" id="urvRead">100.000</div></div>
+        <div class="metric"><div class="metric-lbl">Secondary Var (SV)</div><div class="metric-val" id="svVal">---</div></div>
+        <div class="metric"><div class="metric-lbl">Damping Time</div><div class="metric-val" id="dampRead">0.00 s</div></div>
+      </div>
     </div>
   </div>
-  <div class="card">
-    <div class="card-title"><span>3. Rerange LRV / URV (Cmd 35)</span></div>
-    <div class="grid-2" style="margin-bottom:8px">
-      <div><div class="metric-lbl" style="margin-bottom:4px">New LRV (4 mA)</div><input type="number" step="any" id="inLrv" placeholder="0.0" /></div>
-      <div><div class="metric-lbl" style="margin-bottom:4px">New URV (20 mA)</div><input type="number" step="any" id="inUrv" placeholder="100.0" /></div>
+  <div id="tab-config" class="tab-pane" style="display:none">
+    <div class="card">
+      <div class="card-title"><span>1. Tag &amp; Engineering Unit</span></div>
+      <div class="row" style="margin-bottom:8px"><input type="text" id="inTag" maxlength="8" placeholder="Tag (max 8 chars)" /><button class="btn-primary" style="min-width:105px" onclick="writeTag()">Write Tag</button></div>
+      <div class="row"><select id="selUnit"></select><button class="btn-primary" style="min-width:105px" onclick="writeUnit()">Write Unit</button></div>
     </div>
-    <div class="row"><button class="btn-outline" style="flex:1" onclick="readRange()">Read Range</button><button class="btn-primary" style="flex:1" onclick="writeRange()">Write Range</button></div>
+    <div class="card">
+      <div class="card-title"><span>2. Range Values (LRV / URV - Cmd 35)</span></div>
+      <div class="grid-2" style="margin-bottom:8px">
+        <div><div class="metric-lbl" style="margin-bottom:4px">LRV (4 mA)</div><input type="number" step="any" id="inLrv" /></div>
+        <div><div class="metric-lbl" style="margin-bottom:4px">URV (20 mA)</div><input type="number" step="any" id="inUrv" /></div>
+      </div>
+      <div class="row"><button class="btn-outline" style="flex:1" onclick="readRange()">Read Range</button><button class="btn-primary" style="flex:1" onclick="writeRange()">Write Range</button></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>3. Damping (Cmd 34)</span></div>
+      <div class="row"><input type="number" step="any" id="inDamp" placeholder="Damping (sec)" /><button class="btn-primary" style="min-width:115px" onclick="writeDamping()">Write Damp</button></div>
+    </div>
   </div>
-  <div class="card">
-    <div class="card-title"><span>4. Loop Test (Cmd 40) &amp; Zero Trim</span></div>
-    <div style="font-size:11px;color:var(--muted)">Force Fixed Loop Output (mA):</div>
-    <div class="chip-grid"><button class="chip" onclick="setFixedMa(4)">4 mA</button><button class="chip" onclick="setFixedMa(8)">8 mA</button><button class="chip" onclick="setFixedMa(12)">12 mA</button><button class="chip" onclick="setFixedMa(16)">16 mA</button><button class="chip" onclick="setFixedMa(20)">20 mA</button></div>
-    <div class="row" style="margin-top:10px"><button class="btn-outline" style="flex:1" onclick="setFixedMa(0)">Release Loop</button><button class="btn-danger" style="flex:1" onclick="zeroTrim()">Sensor Zero (Cmd 43)</button></div>
-    <div class="row" style="margin-top:8px"><button class="btn-outline" style="flex:1;border-color:#f59e0b;color:#fbbf24" onclick="zeroShiftLrv()">Zero Shift 4mA (Cmd 37)</button></div>
+  <div id="tab-calib" class="tab-pane" style="display:none">
+    <div class="card">
+      <div class="card-title"><span>1. Zero &amp; Span Calibration</span></div>
+      <button class="btn-danger" style="width:100%;margin-bottom:8px" onclick="zeroTrim()">Sensor Zero Trim (Cmd 43) &bull; PV = 0</button>
+      <div class="grid-2">
+        <button class="btn-warn" onclick="applyLowerSpan()">Apply Lower 4mA (Cmd 37)</button>
+        <button class="btn-primary" onclick="applyUpperSpan()">Apply Upper Span 20mA (Cmd 36)</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>2. Loop Test / Fixed mA (Cmd 40)</span></div>
+      <div class="chip-grid"><button class="chip" onclick="setFixedMa(4)">4 mA</button><button class="chip" onclick="setFixedMa(8)">8 mA</button><button class="chip" onclick="setFixedMa(12)">12 mA</button><button class="chip" onclick="setFixedMa(16)">16 mA</button><button class="chip" onclick="setFixedMa(20)">20 mA</button></div>
+      <div class="row" style="margin-top:8px"><input type="number" step="0.01" id="inCustomMa" placeholder="Custom mA (4.00 - 20.00)" /><button class="btn-warn" style="min-width:95px" onclick="setCustomMa()">Set mA</button></div>
+      <button class="btn-outline" style="width:100%;margin-top:8px" onclick="setFixedMa(0)">Release Loop (Normal Mode)</button>
+    </div>
   </div>
-  <div class="card" style="margin-bottom:0">
-    <div class="card-title"><span>5. HART Frame Monitor</span><button class="btn-outline" style="padding:3px 8px;font-size:10px" onclick="document.getElementById('logBox').textContent=''">Clear</button></div>
-    <div id="logBox" class="log-box">Ready. Turn ON MACTekViator0894 and tap Refresh/Connect.</div>
+  <div id="tab-diag" class="tab-pane" style="display:none">
+    <div class="card">
+      <div class="card-title"><span>Device Service &amp; Raw HART Monitor</span><button class="btn-outline" style="padding:3px 8px;font-size:10px" onclick="document.getElementById('logBox').textContent=''">Clear</button></div>
+      <div class="row" style="margin-bottom:8px"><button class="btn-outline" style="flex:1" onclick="sendHartFrame(window.HART.buildLongFrame(48),'Cmd 48 Diag')">Read Status (Cmd 48)</button><button class="btn-danger" style="flex:1" onclick="deviceReset()">Soft Reset (Cmd 42)</button></div>
+      <div id="logBox" class="log-box">Ready.</div>
+    </div>
   </div>
   <script src="capacitor.js"></script><script src="hart-engine.js"></script><script src="app.js"></script>
 </body></html>

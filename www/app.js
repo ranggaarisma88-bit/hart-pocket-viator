@@ -1,7 +1,14 @@
 let isConnected = false, pollTimer = null, currentUnitCode = 7;
 
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.style.display = 'none');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).style.display = 'block';
+  if (btn) btn.classList.add('active');
+}
 function log(msg) {
   const box = document.getElementById('logBox');
+  if (!box) return;
   box.textContent += `\n[${new Date().toTimeString().split(' ')[0]}] ${msg}`;
   box.scrollTop = box.scrollHeight;
 }
@@ -11,6 +18,16 @@ function toHex(arr) {
 function getBt() {
   return window.bluetoothSerial || (window.cordova && window.cordova.plugins && window.cordova.plugins.bluetoothSerial);
 }
+function populateUnitSelect() {
+  const sel = document.getElementById('selUnit');
+  if (!sel) return;
+  sel.innerHTML = '';
+  Object.entries(window.HART_UNITS).forEach(([code, name]) => {
+    const opt = document.createElement('option');
+    opt.value = code; opt.textContent = `${name} (Code ${code})`;
+    sel.appendChild(opt);
+  });
+}
 function refreshBtDevices() {
   const bt = getBt();
   if (!bt) { log('Bluetooth plugin ready on Android APK.'); return; }
@@ -19,8 +36,7 @@ function refreshBtDevices() {
     sel.innerHTML = '';
     devices.forEach(d => {
       const opt = document.createElement('option');
-      opt.value = d.address || d.id;
-      opt.textContent = `${d.name || 'Device'} (${opt.value})`;
+      opt.value = d.address || d.id; opt.textContent = `${d.name || 'Device'} (${opt.value})`;
       if ((d.name || '').toLowerCase().includes('viator')) opt.selected = true;
       sel.appendChild(opt);
     });
@@ -44,8 +60,7 @@ function toggleConnect() {
   if (!addr) { log('Select MACTekViator0894 first.'); return; }
   log(`Connecting to ${addr}...`);
   bt.connect(addr, () => {
-    setConnState(true);
-    log('Connected! Listening for HART frames...');
+    setConnState(true); log('Connected to Viator!');
     bt.subscribeRawData(raw => window.HART.parseFrames(new Uint8Array(raw)).forEach(handleHartFrame), err => log('RX Error: ' + err));
     setTimeout(scanHartDevice, 450);
   }, err => { setConnState(false); log('Connect failed: ' + JSON.stringify(err)); });
@@ -58,25 +73,59 @@ function sendHartFrame(frameBytes, label) {
 }
 function scanHartDevice() { sendHartFrame(window.HART.buildShortFrame(0), 'Cmd 0 Identity'); }
 function readLiveVars() { sendHartFrame(window.HART.buildLongFrame(3), 'Cmd 3 Live PV/mA'); }
-function readRange() { sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Read Range'); }
+function readRange() { sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Read Range/Damp'); }
+function writeTag() {
+  const tag = document.getElementById('inTag').value.trim();
+  if (!tag) { log('Enter Tag Name (max 8 chars).'); return; }
+  const payload = [...window.HART.encodePackedAscii(tag, 6), ...window.HART.encodePackedAscii('FIELD CAL', 12), 24, 12, 126];
+  sendHartFrame(window.HART.buildLongFrame(18, payload), `Cmd 18 Write Tag=${tag.toUpperCase()}`);
+  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(13), 'Cmd 13 Read Tag'), 600);
+}
+function writeUnit() {
+  const uCode = parseInt(document.getElementById('selUnit').value, 10);
+  if (isNaN(uCode)) return;
+  currentUnitCode = uCode;
+  sendHartFrame(window.HART.buildLongFrame(44, [uCode]), `Cmd 44 Write Unit=${uCode}`);
+  setTimeout(() => { readRange(); readLiveVars(); }, 650);
+}
 function writeRange() {
   const lrv = parseFloat(document.getElementById('inLrv').value), urv = parseFloat(document.getElementById('inUrv').value);
   if (isNaN(lrv) || isNaN(urv)) { log('Enter valid LRV & URV.'); return; }
   sendHartFrame(window.HART.buildLongFrame(35, [currentUnitCode, ...window.HART.floatToBytes(urv), ...window.HART.floatToBytes(lrv)]), `Cmd 35 LRV=${lrv}, URV=${urv}`);
-  setTimeout(readRange, 650);
+  setTimeout(() => { readRange(); readLiveVars(); }, 650);
+}
+function writeDamping() {
+  const damp = parseFloat(document.getElementById('inDamp').value);
+  if (isNaN(damp) || damp < 0) { log('Enter valid damping (sec).'); return; }
+  sendHartFrame(window.HART.buildLongFrame(34, window.HART.floatToBytes(damp)), `Cmd 34 Damping=${damp}s`);
+  setTimeout(readRange, 600);
+}
+function zeroTrim() {
+  if (!confirm('SENSOR ZERO TRIM (Cmd 43):\nPastikan transmitter terbuka ke atmosfer / 0 input. Lanjutkan?')) return;
+  sendHartFrame(window.HART.buildLongFrame(43), 'Cmd 43 Sensor Zero Trim');
+  setTimeout(readLiveVars, 700);
+}
+function applyLowerSpan() {
+  if (!confirm('APPLY LOWER RANGE (Cmd 37):\nJadikan input saat ini sebagai titik LRV (4.000 mA)?')) return;
+  sendHartFrame(window.HART.buildLongFrame(37), 'Cmd 37 Set Lower Range (4mA)');
+  setTimeout(() => { readRange(); readLiveVars(); }, 700);
+}
+function applyUpperSpan() {
+  if (!confirm('APPLY UPPER SPAN (Cmd 36):\nJadikan input saat ini sebagai titik URV (20.000 mA)?')) return;
+  sendHartFrame(window.HART.buildLongFrame(36), 'Cmd 36 Set Upper Span (20mA)');
+  setTimeout(() => { readRange(); readLiveVars(); }, 700);
 }
 function setFixedMa(ma) {
   sendHartFrame(window.HART.buildLongFrame(40, window.HART.floatToBytes(ma)), ma === 0 ? 'Cmd 40 Release Loop' : `Cmd 40 Fixed ${ma}mA`);
 }
-function zeroTrim() {
-  if (!confirm("SENSOR ZERO TRIM (Cmd 43):\nPastikan pressure transmitter terbuka ke atmosfer / equalized (0 press). Lanjutkan?")) return;
-  sendHartFrame(window.HART.buildLongFrame(43), "Cmd 43 Sensor Zero Trim");
-  setTimeout(readLiveVars, 700);
+function setCustomMa() {
+  const v = parseFloat(document.getElementById('inCustomMa').value);
+  if (isNaN(v) || v < 3.6 || v > 22.0) { log('Enter mA between 3.6 and 22.0'); return; }
+  setFixedMa(v);
 }
-function zeroShiftLrv() {
-  if (!confirm("ZERO SHIFT TO 4mA (Cmd 37):\nJadikan tekanan yang terbaca saat ini sebagai titik LRV (4.000 mA)?")) return;
-  sendHartFrame(window.HART.buildLongFrame(37), "Cmd 37 Set PV Lower Range");
-  setTimeout(() => { readRange(); readLiveVars(); }, 700);
+function deviceReset() {
+  if (!confirm('Send Soft Reset (Cmd 42) to transmitter?')) return;
+  sendHartFrame(window.HART.buildLongFrame(42), 'Cmd 42 Device Reset');
 }
 function toggleLivePoll() {
   const btn = document.getElementById('btnPoll');
@@ -96,7 +145,12 @@ function handleHartFrame(f) {
     setTimeout(readRange, 700);
     setTimeout(readLiveVars, 1050);
   }
-  if (f.cmd === 13 && f.data.length >= 6) document.getElementById('devTag').textContent = `TAG: ${window.HART.decodePackedAscii(f.data.slice(0, 6)) || 'UNTAGGED'}`;
+  if (f.cmd === 13 && f.data.length >= 6) {
+    const tag = window.HART.decodePackedAscii(f.data.slice(0, 6)) || 'UNTAGGED';
+    document.getElementById('devTag').textContent = `TAG: ${tag}`;
+    const inTag = document.getElementById('inTag');
+    if (inTag && !inTag.value) inTag.value = tag === 'UNTAGGED' ? '' : tag;
+  }
   if (f.cmd === 3 && f.data.length >= 9) {
     const ma = window.HART.bytesToFloat(f.data[0], f.data[1], f.data[2], f.data[3]);
     currentUnitCode = f.data[4];
@@ -105,17 +159,27 @@ function handleHartFrame(f) {
     document.getElementById('pvUnit').textContent = window.HART_UNITS[currentUnitCode] || `U#${currentUnitCode}`;
     document.getElementById('maVal').textContent = `${ma.toFixed(3)} mA`;
     document.getElementById('pctVal').textContent = `${(((ma - 4) / 16) * 100).toFixed(2)} %`;
+    if (f.data.length >= 14) {
+      const svU = window.HART_UNITS[f.data[9]] || '';
+      const sv = window.HART.bytesToFloat(f.data[10], f.data[11], f.data[12], f.data[13]);
+      document.getElementById('svVal').textContent = `${sv.toFixed(2)} ${svU}`;
+    }
   }
-  if (f.cmd === 15 && f.data.length >= 11) {
+  if (f.cmd === 15 && f.data.length >= 15) {
     currentUnitCode = f.data[2];
     const urv = window.HART.bytesToFloat(f.data[3], f.data[4], f.data[5], f.data[6]);
     const lrv = window.HART.bytesToFloat(f.data[7], f.data[8], f.data[9], f.data[10]);
+    const damp = window.HART.bytesToFloat(f.data[11], f.data[12], f.data[13], f.data[14]);
     const u = window.HART_UNITS[currentUnitCode] || '';
     document.getElementById('lrvRead').textContent = `${lrv.toFixed(3)} ${u}`;
     document.getElementById('urvRead').textContent = `${urv.toFixed(3)} ${u}`;
-    if (!document.getElementById('inLrv').value) document.getElementById('inLrv').value = lrv;
-    if (!document.getElementById('inUrv').value) document.getElementById('inUrv').value = urv;
+    document.getElementById('dampRead').textContent = `${damp.toFixed(2)} s`;
+    document.getElementById('inLrv').value = lrv;
+    document.getElementById('inUrv').value = urv;
+    document.getElementById('inDamp').value = damp;
+    const selUnit = document.getElementById('selUnit');
+    if (selUnit) selUnit.value = String(currentUnitCode);
   }
 }
-document.addEventListener('deviceready', refreshBtDevices, false);
-window.addEventListener('load', () => setTimeout(refreshBtDevices, 800));
+document.addEventListener('deviceready', () => { populateUnitSelect(); refreshBtDevices(); }, false);
+window.addEventListener('load', () => { populateUnitSelect(); setTimeout(refreshBtDevices, 800); });

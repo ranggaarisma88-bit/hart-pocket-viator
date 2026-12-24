@@ -120,3 +120,15 @@ class HartProtocol {
 window.HART = new HartProtocol();
 window.HART_UNITS = HART_UNITS;
 window.HART_MFR = HART_MFR;
+
+HartProtocol.prototype.encodePackedAscii = function(str, byteLen = 6) {
+  const n = Math.floor((byteLen * 4) / 3);
+  const t = (str || "").toUpperCase().padEnd(n, " ").slice(0, n);
+  const o = [];
+  for (let i = 0; i < t.length; i += 4) {
+    const c = [0,1,2,3].map(k => (t.charCodeAt(i + k) || 32) & 63);
+    const v = (c[0] << 18) | (c[1] << 12) | (c[2] << 6) | c[3];
+    o.push((v >> 16) & 255, (v >> 8) & 255, v & 255);
+  }
+  return o.slice(0, byteLen);
+};
