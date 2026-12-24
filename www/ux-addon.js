@@ -30,7 +30,7 @@ function toggleDemoMode() {
     return;
   }
   _demoActive = true;
-  if (btn) { btn.textContent = 'Stop Demo'; btn.className = 'btn-warn'; }
+  if (btn) { btn.textContent = 'Exit'; btn.className = 'btn-warn'; }
   document.getElementById('devMfr').textContent = 'ENDRESS+HAUSER (DEMO)';
   document.getElementById('devTag').textContent = 'LONG TAG: PT-104A-REACTOR-PRESS';
   document.getElementById('pvVal').textContent = '2.450'; document.getElementById('pvUnit').textContent = 'bar';
@@ -46,5 +46,5 @@ function toggleDemoMode() {
     trendData.length = 0;
     [2.38,2.40,2.42,2.45,2.49,2.52,2.48,2.44,2.41,2.43,2.46,2.50,2.47,2.45,2.44,2.46,2.45].forEach(v => pushTrendPoint(v, 4 + (v/10)*16));
   }
-  showToast('Demo Mode Active (Tap Stop Demo to exit)', 'ok');
+  showToast('Demo Mode Active (Tap Exit to exit)', 'ok');
 }

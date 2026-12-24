@@ -15,7 +15,7 @@
     .row{display:flex;gap:6px;align-items:center;width:100%}
     select,input{flex:1;min-width:0;background:#0a0f18;color:#fff;border:1px solid #26354d;border-radius:10px;padding:9px 10px;font-size:13px}
     button{flex-shrink:0;border:none;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:700}
-    .btn-primary{background:#00d2ff;color:#04131f}.btn-green{background:#10b981;color:#031c13}.btn-warn{background:#f59e0b;color:#1a1000}.btn-danger{background:#ef4444;color:#fff}.btn-outline{background:transparent;color:#e2e8f0;border:1px solid #334155}
+    .btn-primary{background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 12px rgba(2,132,199,.35)}.btn-green{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px rgba(5,150,105,.32)}.btn-warn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 12px rgba(217,119,6,.35)}.btn-danger{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px rgba(185,28,28,.35)}.btn-outline{background:rgba(30,41,59,.55);color:#e2e8f0;border:1px solid #334155;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
     .nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#06090f;padding:5px;border-radius:12px;border:1px solid #243247;margin-bottom:10px}
     .nav-btn{background:transparent;color:#94a3b8;padding:8px 2px;border-radius:8px;font-size:11px;font-weight:800}.nav-btn.active{background:#00d2ff;color:#04131f}
     .pv-box{background:#091322;border:1px solid #1d4ed8;border-radius:12px;padding:14px;text-align:center;margin-bottom:10px}
@@ -36,7 +36,7 @@
   </div>
   <div class="card">
     <div class="row"><select id="btSelect"><option value="">-- Tap Refresh --</option></select><button class="btn-outline" onclick="refreshBtDevices()">Refresh</button><button id="btnConnect" class="btn-primary" style="min-width:86px" onclick="toggleConnect()">Connect</button></div>
-    <div class="row" style="margin-top:8px"><button class="btn-green" style="flex:1" onclick="scanHartDevice()">Scan Device</button><button id="btnPoll" class="btn-outline" style="min-width:84px" onclick="toggleLivePoll()">Live: OFF</button><button class="btn-outline" onclick="toggleDemoMode()">Demo</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn-green" style="flex:1" onclick="scanHartDevice()">Scan Device</button><button id="btnPoll" class="btn-outline" style="min-width:84px" onclick="toggleLivePoll()">Live: OFF</button><button class="btn-outline" id="btnDemo" style="min-width:82px" onclick="toggleDemoMode()">Demo</button></div>
   </div>
   <div id="loopBanner" style="display:none;justify-content:space-between;align-items:center;background:rgba(245,158,11,.18);border:1px solid #f59e0b;color:#fbbf24;padding:8px 12px;border-radius:10px;margin-bottom:10px;font-size:11px;font-weight:800"><span id="loopBannerTxt">LOOP TEST ACTIVE</span><button class="btn-warn" style="padding:4px 8px;font-size:10px" onclick="setFixedMa(0)">RELEASE</button></div>
   <div class="nav">
