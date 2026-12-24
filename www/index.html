@@ -36,7 +36,7 @@
   </div>
   <div class="card">
     <div class="row"><select id="btSelect"><option value="">-- Tap Refresh --</option></select><button class="btn-outline" onclick="refreshBtDevices()">Refresh</button><button id="btnConnect" class="btn-primary" style="min-width:86px" onclick="toggleConnect()">Connect</button></div>
-    <div class="row" style="margin-top:8px"><button class="btn-green" style="flex:1" onclick="scanHartDevice()">Scan Device (Cmd 0)</button><button id="btnPoll" class="btn-outline" style="min-width:84px" onclick="toggleLivePoll()">Live: OFF</button><button class="btn-outline" onclick="toggleDemoMode()">Demo</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn-green" style="flex:1" onclick="scanHartDevice()">Scan Device</button><button id="btnPoll" class="btn-outline" style="min-width:84px" onclick="toggleLivePoll()">Live: OFF</button><button class="btn-outline" onclick="toggleDemoMode()">Demo</button></div>
   </div>
   <div id="loopBanner" style="display:none;justify-content:space-between;align-items:center;background:rgba(245,158,11,.18);border:1px solid #f59e0b;color:#fbbf24;padding:8px 12px;border-radius:10px;margin-bottom:10px;font-size:11px;font-weight:800"><span id="loopBannerTxt">LOOP TEST ACTIVE</span><button class="btn-warn" style="padding:4px 8px;font-size:10px" onclick="setFixedMa(0)">RELEASE</button></div>
   <div class="nav">
@@ -75,7 +75,7 @@
       <div class="row"><select id="selUnit"></select><button class="btn-primary" style="min-width:102px" onclick="writeUnit()">Write Unit</button></div>
     </div>
     <div class="card">
-      <div class="ctitle"><span>2. Range Values (LRV / URV - Cmd 35)</span></div>
+      <div class="ctitle"><span>2. Range Values (LRV / URV)</span></div>
       <div class="g2" style="margin-bottom:8px">
         <div><div class="mlbl" style="margin-bottom:4px">LRV (4 mA)</div><input type="number" step="any" id="inLrv" /></div>
         <div><div class="mlbl" style="margin-bottom:4px">URV (20 mA)</div><input type="number" step="any" id="inUrv" /></div>
@@ -83,23 +83,23 @@
       <div class="row"><button class="btn-outline" style="flex:1" onclick="readRange()">Read Range</button><button class="btn-primary" style="flex:1" onclick="writeRange()">Write Range</button></div>
     </div>
     <div class="card">
-      <div class="ctitle"><span>3. Damping (Cmd 34)</span></div>
+      <div class="ctitle"><span>3. Damping</span></div>
       <div class="row"><input type="number" step="any" id="inDamp" placeholder="Damping (sec)" /><button class="btn-primary" style="min-width:110px" onclick="writeDamping()">Write Damp</button></div>
     </div>
   </div>
-  <div class="card"><div class="ctitle"><span>4. Transfer Function (Cmd 47)</span><span id="tfRead" style="color:#00d2ff">---</span></div><div class="row"><select id="selTf"><option value="0">Linear (0)</option><option value="1">Square Root &radic; (1)</option></select><button class="btn-primary" style="min-width:110px" onclick="writeTransferFunc()">Write Func</button></div></div>
-  <div class="card"><div class="ctitle"><span>5. Loop Digital / Polling Addr (Cmd 6)</span><span id="loopModeRead" style="color:#10b981">ANALOG (0)</span></div><div class="row"><input type="number" id="inPollAddr" min="0" max="63" placeholder="0=Analog | 1-63=Digital Loop" /><button class="btn-green" style="min-width:110px" onclick="writePollingAddress()">Set Addr</button></div></div>
+  <div class="card"><div class="ctitle"><span>4. Transfer Function</span><span id="tfRead" style="color:#00d2ff">---</span></div><div class="row"><select id="selTf"><option value="0">Linear (0)</option><option value="1">Square Root &radic; (1)</option></select><button class="btn-primary" style="min-width:110px" onclick="writeTransferFunc()">Write Func</button></div></div>
+  <div class="card"><div class="ctitle"><span>5. Loop Digital / Polling Addr</span><span id="loopModeRead" style="color:#10b981">ANALOG (0)</span></div><div class="row"><input type="number" id="inPollAddr" min="0" max="63" placeholder="0=Analog | 1-63=Digital Loop" /><button class="btn-green" style="min-width:110px" onclick="writePollingAddress()">Set Addr</button></div></div>
   <div id="tab-calib" class="tab-pane" style="display:none">
     <div class="card">
       <div class="ctitle"><span>1. Zero &amp; Span Calibration</span></div>
-      <button class="btn-danger" style="width:100%;margin-bottom:8px" onclick="zeroTrim()">Sensor Zero Trim (Cmd 43) &bull; PV = 0</button>
+      <button class="btn-danger" style="width:100%;margin-bottom:8px" onclick="zeroTrim()">Sensor Zero Trim &bull; PV = 0</button>
       <div class="g2">
-        <button class="btn-warn" onclick="applyLowerSpan()">Apply Lower 4mA (Cmd 37)</button>
-        <button class="btn-primary" onclick="applyUpperSpan()">Apply Upper Span 20mA (Cmd 36)</button>
+        <button class="btn-warn" onclick="applyLowerSpan()">Apply Lower 4mA</button>
+        <button class="btn-primary" onclick="applyUpperSpan()">Apply Upper Span 20mA</button>
       </div>
     </div>
     <div class="card">
-      <div class="ctitle"><span>2. Loop Test / Fixed mA (Cmd 40)</span></div>
+      <div class="ctitle"><span>2. Loop Test / Fixed mA</span></div>
       <div class="cgrid"><button class="chip" onclick="setFixedMa(4)">4 mA</button><button class="chip" onclick="setFixedMa(8)">8 mA</button><button class="chip" onclick="setFixedMa(12)">12 mA</button><button class="chip" onclick="setFixedMa(16)">16 mA</button><button class="chip" onclick="setFixedMa(20)">20 mA</button></div>
       <div class="row" style="margin-top:8px"><input type="number" step="0.01" id="inCustomMa" placeholder="Custom mA (4.00 - 20.00)" /><button class="btn-warn" style="min-width:92px" onclick="setCustomMa()">Set mA</button></div>
       <button class="btn-outline" style="width:100%;margin-top:8px" onclick="setFixedMa(0)">Release Loop (Normal Mode)</button>
@@ -108,7 +108,7 @@
   <div id="tab-diag" class="tab-pane" style="display:none">
     <div class="card">
       <div class="ctitle"><span>Device Service &amp; Raw HART Monitor</span><button class="btn-outline" style="padding:3px 8px;font-size:10px" onclick="document.getElementById('logBox').textContent=''">Clear</button></div>
-      <div class="row" style="margin-bottom:8px"><button class="btn-outline" style="flex:1" onclick="sendHartFrame(window.HART.buildLongFrame(48),'Cmd 48 Diag')">Read Status (Cmd 48)</button><button class="btn-primary" style="flex:1" onclick="scanMultiDrop()">Scan 0-15</button><button class="btn-danger" style="flex:1" onclick="deviceReset()">Soft Reset (Cmd 42)</button></div>
+      <div class="row" style="margin-bottom:8px"><button class="btn-outline" style="flex:1" onclick="sendHartFrame(window.HART.buildLongFrame(48),'Cmd 48 Diag')">Read Status</button><button class="btn-primary" style="flex:1" onclick="scanMultiDrop()">Scan 0-15</button><button class="btn-danger" style="flex:1" onclick="deviceReset()">Soft Reset</button></div>
       <div id="logBox" class="log">Ready.</div>
     </div>
   </div>
