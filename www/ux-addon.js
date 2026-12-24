@@ -1,3 +1,4 @@
+let _demoActive = false;
 function showToast(msg, type = 'info') {
   let t = document.getElementById('toastBox');
   if (!t) { t = document.createElement('div'); t.id = 'toastBox'; document.body.appendChild(t); }
@@ -11,25 +12,39 @@ function updateLoopBar(ma) {
   if (b) b.style.width = Math.max(0, Math.min(100, ((ma - 4) / 16) * 100)) + '%';
 }
 function toggleDemoMode() {
+  const btn = document.querySelector('button[onclick="toggleDemoMode()"]');
+  if (_demoActive) {
+    _demoActive = false;
+    if (btn) { btn.textContent = 'Demo'; btn.className = 'btn-outline'; }
+    document.getElementById('devMfr').textContent = 'No Device';
+    document.getElementById('devTag').textContent = 'TAG: --------';
+    document.getElementById('pvVal').textContent = '0.000'; document.getElementById('pvUnit').textContent = '---';
+    document.getElementById('maVal').textContent = '4.000 mA'; document.getElementById('pctVal').textContent = '0.00 %';
+    document.getElementById('lrvRead').textContent = '0.000'; document.getElementById('urvRead').textContent = '100.000';
+    document.getElementById('svVal').textContent = '---'; document.getElementById('dampRead').textContent = '0.00 s';
+    if (document.getElementById('uslRead')) document.getElementById('uslRead').textContent = '---';
+    if (document.getElementById('minSpanRead')) document.getElementById('minSpanRead').textContent = '---';
+    updateLoopBar(4);
+    if (typeof clearTrendChart === 'function') clearTrendChart();
+    showToast('Demo Mode Stopped', 'info');
+    return;
+  }
+  _demoActive = true;
+  if (btn) { btn.textContent = 'Stop Demo'; btn.className = 'btn-warn'; }
   document.getElementById('devMfr').textContent = 'ENDRESS+HAUSER (DEMO)';
   document.getElementById('devTag').textContent = 'LONG TAG: PT-104A-REACTOR-PRESS';
-  document.getElementById('pvVal').textContent = '2.450';
-  document.getElementById('pvUnit').textContent = 'bar';
-  document.getElementById('maVal').textContent = '7.920 mA';
-  document.getElementById('pctVal').textContent = '24.50 %';
-  document.getElementById('lrvRead').textContent = '0.000 bar';
-  document.getElementById('urvRead').textContent = '10.000 bar';
-  document.getElementById('svVal').textContent = '31.4 °C';
-  document.getElementById('dampRead').textContent = '1.00 s';
-  document.getElementById('uslRead').textContent = '0.0..40.0 bar';
-  document.getElementById('minSpanRead').textContent = '0.40 bar';
-  document.getElementById('inTag').value = 'PT-104A';
-  document.getElementById('inLongTag').value = 'PT-104A-REACTOR-PRESS';
+  document.getElementById('pvVal').textContent = '2.450'; document.getElementById('pvUnit').textContent = 'bar';
+  document.getElementById('maVal').textContent = '7.920 mA'; document.getElementById('pctVal').textContent = '24.50 %';
+  document.getElementById('lrvRead').textContent = '0.000 bar'; document.getElementById('urvRead').textContent = '10.000 bar';
+  document.getElementById('svVal').textContent = '31.4 °C'; document.getElementById('dampRead').textContent = '1.00 s';
+  if (document.getElementById('uslRead')) document.getElementById('uslRead').textContent = '0.0..40.0 bar';
+  if (document.getElementById('minSpanRead')) document.getElementById('minSpanRead').textContent = '0.40 bar';
+  document.getElementById('inTag').value = 'PT-104A'; document.getElementById('inLongTag').value = 'PT-104A-REACTOR-PRESS';
   document.getElementById('inLrv').value = 0; document.getElementById('inUrv').value = 10; document.getElementById('inDamp').value = 1;
   updateLoopBar(7.92);
   if (typeof trendData !== 'undefined' && typeof pushTrendPoint === 'function') {
     trendData.length = 0;
     [2.38,2.40,2.42,2.45,2.49,2.52,2.48,2.44,2.41,2.43,2.46,2.50,2.47,2.45,2.44,2.46,2.45].forEach(v => pushTrendPoint(v, 4 + (v/10)*16));
   }
-  showToast('Demo Mode Active: E+H Pressure Transmitter', 'ok');
+  showToast('Demo Mode Active (Tap Stop Demo to exit)', 'ok');
 }
