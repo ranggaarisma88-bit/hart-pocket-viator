@@ -33,7 +33,7 @@
   </style>
 <link rel="stylesheet" href="industrial-theme.css" /></head>
 <body>
-  <div class="header"><div><div class="title">HART POCKET VIATOR</div><div class="subtitle">Field Communicator &bull; Mactek BT</div></div><div id="connBadge" class="badge">DISCONNECTED</div></div>
+  <div class="header"><div style="display:flex;align-items:center;gap:10px"><svg width="34" height="34" viewBox="0 0 512 512" style="border-radius:8px;flex-shrink:0;border:1px solid #1e3a5f"><rect width="512" height="512" fill="#0b111b"/><path d="M56 320 Q106 235 156 320 T256 320 T356 320 T456 320" fill="none" stroke="#00d2ff" stroke-width="26" stroke-linecap="round"/><text x="256" y="225" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="900" font-size="125">HART</text></svg><div><div class="title">HART POCKET VIATOR</div><div class="subtitle">Field Communicator &bull; Mactek BT</div></div><div id="connBadge" class="badge">DISCONNECTED</div></div>
   <div class="card">
     <div class="row"><select id="btSelect"><option value="">-- Tap Refresh --</option></select><button class="btn-outline" onclick="refreshBtDevices()">Refresh</button><button id="btnConnect" class="btn-primary" style="min-width:88px" onclick="toggleConnect()">Connect</button></div>
     <div class="row" style="margin-top:8px"><button class="btn-green" style="flex:1" onclick="scanHartDevice()">Scan Device (Cmd 0)</button><button id="btnPoll" class="btn-outline" style="min-width:96px" onclick="toggleLivePoll()">Live: OFF</button><button class="btn-outline" style="padding:9px 10px" onclick="toggleDemoMode()">Demo</button></div>

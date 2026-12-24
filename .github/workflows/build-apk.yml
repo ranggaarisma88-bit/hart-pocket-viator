@@ -30,6 +30,19 @@ jobs:
         run: |
           npm install
           npx cap add android
+          sudo apt-get update && sudo apt-get install -y librsvg2-bin
+          for pair in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+            dir="android/app/src/main/res/mipmap-${pair%%:*}"
+            sz="${pair##*:}"
+            mkdir -p "$dir"
+            rsvg-convert -w $sz -h $sz icon.svg -o "$dir/ic_launcher.png"
+            cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
+          done
+          for pair in "mdpi:108" "hdpi:162" "xhdpi:216" "xxhdpi:324" "xxxhdpi:432"; do
+            dir="android/app/src/main/res/mipmap-${pair%%:*}"
+            sz="${pair##*:}"
+            rsvg-convert -w $sz -h $sz icon.svg -o "$dir/ic_launcher_foreground.png"
+          done
           sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.BLUETOOTH" \/>\n    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" \/>\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" \/>\n    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" \/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" \/>/g' android/app/src/main/AndroidManifest.xml
           VER_CODE=$((10 + ${{ github.run_number }}))
           APP_VER="1.0.${{ github.run_number }}"
