@@ -1,0 +1,6 @@
+{
+  "appId": "com.rangga.hartviator",
+  "appName": "HART Viator",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

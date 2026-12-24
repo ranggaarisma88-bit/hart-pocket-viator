@@ -1,0 +1,66 @@
+name: Build HART Pocket Viator APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies & build Android project
+        run: |
+          npm install
+          npx cap add android
+          sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.BLUETOOTH" \/>\n    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" \/>\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" \/>\n    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" \/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" \/>/g' android/app/src/main/AndroidManifest.xml
+          VER_CODE=$((10 + ${{ github.run_number }}))
+          APP_VER="1.0.${{ github.run_number }}"
+          sed -i "s/versionCode [0-9]\+/versionCode $VER_CODE/g" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"$APP_VER\"/g" android/app/build.gradle
+          npx cap sync
+
+      - name: Build Release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Sign APK with Keystore
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          KEY_ALIAS_SECRET: ${{ secrets.KEY_ALIAS || secrets.ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD || secrets.STORE_PASSWORD || '12345678' }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || '12345678' }}
+        run: |
+          BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          echo "$SIGNING_KEY" | tr -d '\n\r ' | base64 -d > release.keystore
+          DETECTED_ALIAS=$(keytool -list -keystore release.keystore -storepass "$KEY_STORE_PASSWORD" | grep "PrivateKeyEntry" | head -n 1 | cut -d',' -f1)
+          FINAL_ALIAS="${KEY_ALIAS_SECRET:-$DETECTED_ALIAS}"
+          $BUILD_TOOLS/zipalign -v -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
+          $BUILD_TOOLS/apksigner sign --ks release.keystore --ks-key-alias "$FINAL_ALIAS" --ks-pass pass:"$KEY_STORE_PASSWORD" --key-pass pass:"$KEY_PASSWORD" --out app-release-signed.apk app-aligned.apk
+          rm -f release.keystore app-aligned.apk
+
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: HART Pocket Viator v1.0.${{ github.run_number }}
+          files: app-release-signed.apk
