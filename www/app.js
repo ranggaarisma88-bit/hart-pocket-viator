@@ -69,7 +69,14 @@ function setFixedMa(ma) {
   sendHartFrame(window.HART.buildLongFrame(40, window.HART.floatToBytes(ma)), ma === 0 ? 'Cmd 40 Release Loop' : `Cmd 40 Fixed ${ma}mA`);
 }
 function zeroTrim() {
-  if (confirm('Perform Zero Trim (Set PV to Zero)?')) sendHartFrame(window.HART.buildLongFrame(43), 'Cmd 43 Zero Trim');
+  if (!confirm("SENSOR ZERO TRIM (Cmd 43):\nPastikan pressure transmitter terbuka ke atmosfer / equalized (0 press). Lanjutkan?")) return;
+  sendHartFrame(window.HART.buildLongFrame(43), "Cmd 43 Sensor Zero Trim");
+  setTimeout(readLiveVars, 700);
+}
+function zeroShiftLrv() {
+  if (!confirm("ZERO SHIFT TO 4mA (Cmd 37):\nJadikan tekanan yang terbaca saat ini sebagai titik LRV (4.000 mA)?")) return;
+  sendHartFrame(window.HART.buildLongFrame(37), "Cmd 37 Set PV Lower Range");
+  setTimeout(() => { readRange(); readLiveVars(); }, 700);
 }
 function toggleLivePoll() {
   const btn = document.getElementById('btnPoll');

@@ -58,7 +58,8 @@
     <div class="card-title"><span>4. Loop Test (Cmd 40) &amp; Zero Trim</span></div>
     <div style="font-size:11px;color:var(--muted)">Force Fixed Loop Output (mA):</div>
     <div class="chip-grid"><button class="chip" onclick="setFixedMa(4)">4 mA</button><button class="chip" onclick="setFixedMa(8)">8 mA</button><button class="chip" onclick="setFixedMa(12)">12 mA</button><button class="chip" onclick="setFixedMa(16)">16 mA</button><button class="chip" onclick="setFixedMa(20)">20 mA</button></div>
-    <div class="row" style="margin-top:10px"><button class="btn-outline" style="flex:1" onclick="setFixedMa(0)">Release Loop</button><button class="btn-danger" style="flex:1" onclick="zeroTrim()">Zero Trim (Cmd 43)</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn-outline" style="flex:1" onclick="setFixedMa(0)">Release Loop</button><button class="btn-danger" style="flex:1" onclick="zeroTrim()">Sensor Zero (Cmd 43)</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn-outline" style="flex:1;border-color:#f59e0b;color:#fbbf24" onclick="zeroShiftLrv()">Zero Shift 4mA (Cmd 37)</button></div>
   </div>
   <div class="card" style="margin-bottom:0">
     <div class="card-title"><span>5. HART Frame Monitor</span><button class="btn-outline" style="padding:3px 8px;font-size:10px" onclick="document.getElementById('logBox').textContent=''">Clear</button></div>
