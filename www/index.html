@@ -57,11 +57,11 @@
         <div class="metric"><div class="metric-lbl">Damping Time</div><div class="metric-val" id="dampRead">0.00 s</div></div>
       </div>
     </div>
-  </div>
   <div id="tab-config" class="tab-pane" style="display:none">
     <div class="card">
       <div class="card-title"><span>1. Tag &amp; Engineering Unit</span></div>
-      <div class="row" style="margin-bottom:8px"><input type="text" id="inTag" maxlength="8" placeholder="Tag (max 8 chars)" /><button class="btn-primary" style="min-width:105px" onclick="writeTag()">Write Tag</button></div>
+      <div class="row" style="margin-bottom:8px"><input type="text" id="inTag" maxlength="8" placeholder="Short Tag (8 chars)" /><button class="btn-primary" style="min-width:105px" onclick="writeTag()">Write Tag</button></div>
+      <div class="row" style="margin-bottom:8px"><input type="text" id="inLongTag" maxlength="32" placeholder="HART 7 Long Tag (32 chars)" /><button class="btn-green" style="min-width:105px" onclick="writeHart7LongTag()">HART 7 Tag</button></div>
       <div class="row"><select id="selUnit"></select><button class="btn-primary" style="min-width:105px" onclick="writeUnit()">Write Unit</button></div>
     </div>
     <div class="card">
