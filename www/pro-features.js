@@ -215,7 +215,7 @@ function readSensorLimits() {
 
 function scanMultiDrop() {
   if (!isConnected) { showToast('Connect Viator first', 'warn'); return; }
-  showToast('Scanning HART Addresses 0..15...', 'info');
+  window._foundDevice = false; showToast('Scanning Digital Loop Addresses 0..15...', 'info');
   let addr = 0;
   const tmr = setInterval(() => {
     if (addr > 15 || window._foundDevice) { clearInterval(tmr); return; }
@@ -226,3 +226,14 @@ function scanMultiDrop() {
 }
 
 (function(){const orig=window.handleHartFrame;window.handleHartFrame=function(f){if(orig)orig(f);if(f.cmd===0&&f.respCode===0){window._foundDevice=true;setTimeout(readSensorLimits,1750);}if(f.cmd===14&&f.data.length>=16&&f.respCode===0){const u=window.HART_UNITS[f.data[3]]||"";const usl=window.HART.bytesToFloat(f.data[4],f.data[5],f.data[6],f.data[7]);const lsl=window.HART.bytesToFloat(f.data[8],f.data[9],f.data[10],f.data[11]);const ms=window.HART.bytesToFloat(f.data[12],f.data[13],f.data[14],f.data[15]);const el1=document.getElementById("uslRead"),el2=document.getElementById("minSpanRead");if(el1)el1.textContent=lsl.toFixed(1)+".."+usl.toFixed(1)+" "+u;if(el2)el2.textContent=ms.toFixed(2)+" "+u;}};})();
+
+function writePollingAddress() {
+  const addr = parseInt(document.getElementById('inPollAddr').value, 10);
+  if (isNaN(addr) || addr < 0 || addr > 63) { showToast('Enter Address 0 (Analog) or 1..63 (Digital Loop)', 'warn'); return; }
+  const msg = addr === 0 ? 'Set Address 0: NORMAL 4-20mA ANALOG MODE?' : `Set Address ${addr}: DIGITAL LOOP MODE (Current fixed at 4mA)?`;
+  if (!confirm(msg)) return;
+  sendHartFrame(window.HART.buildLongFrame(6, [addr]), 'Cmd 6 PollingAddr=' + addr);
+  setTimeout(scanHartDevice, 650);
+}
+
+(function(){const o=window.handleHartFrame;window.handleHartFrame=function(f){if(o)o(f);if(f.cmd===6&&f.data.length>=1&&f.respCode===0){const a=f.data[0];const el=document.getElementById("loopModeRead");if(el)el.textContent=a===0?"ANALOG (0)":"DIGITAL ("+a+")";showToast(a===0?"Mode: Analog 4-20mA (Addr 0)":"Loop Digital Active (Addr "+a+")","ok");}};})();
