@@ -15,7 +15,11 @@
     .row{display:flex;gap:6px;align-items:center;width:100%}
     select,input{flex:1;min-width:0;background:#0a0f18;color:#fff;border:1px solid #26354d;border-radius:10px;padding:9px 10px;font-size:13px}
     button{flex-shrink:0;border:none;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:700}
-    .btn-primary{background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 12px rgba(2,132,199,.35)}.btn-green{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px rgba(5,150,105,.32)}.btn-warn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 12px rgba(217,119,6,.35)}.btn-danger{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px rgba(185,28,28,.35)}.btn-outline{background:rgba(30,41,59,.55);color:#e2e8f0;border:1px solid #334155;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+    .btn-primary{background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 12px rgba(2,132,199,.35)}
+    .btn-green{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px rgba(5,150,105,.32)}
+    .btn-warn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 12px rgba(217,119,6,.35)}
+    .btn-danger{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px rgba(185,28,28,.35)}
+    .btn-outline{background:rgba(30,41,59,.55);color:#e2e8f0;border:1px solid #334155;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
     .nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#06090f;padding:5px;border-radius:12px;border:1px solid #243247;margin-bottom:10px}
     .nav-btn{background:transparent;color:#94a3b8;padding:8px 2px;border-radius:8px;font-size:11px;font-weight:800}.nav-btn.active{background:#00d2ff;color:#04131f}
     .pv-box{background:#091322;border:1px solid #1d4ed8;border-radius:12px;padding:14px;text-align:center;margin-bottom:10px}
@@ -36,7 +40,7 @@
   </div>
   <div class="card">
     <div class="row"><select id="btSelect"><option value="">-- Tap Refresh --</option></select><button class="btn-outline" onclick="refreshBtDevices()">Refresh</button><button id="btnConnect" class="btn-primary" style="min-width:86px" onclick="toggleConnect()">Connect</button></div>
-    <div class="row" style="margin-top:8px"><button class="btn-green" style="flex:1" onclick="scanHartDevice()">Scan Device</button><button id="btnPoll" class="btn-outline" style="min-width:84px" onclick="toggleLivePoll()">Live: OFF</button><button class="btn-outline" id="btnDemo" style="min-width:82px" onclick="toggleDemoMode()">Demo</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn-green" style="flex:1" onclick="scanHartDevice()">Scan Device</button><button id="btnPoll" class="btn-outline" style="min-width:84px" onclick="toggleLivePoll()">Live: OFF</button><button id="btnDemo" class="btn-outline" style="min-width:82px" onclick="toggleDemoMode()">Demo</button></div>
   </div>
   <div id="loopBanner" style="display:none;justify-content:space-between;align-items:center;background:rgba(245,158,11,.18);border:1px solid #f59e0b;color:#fbbf24;padding:8px 12px;border-radius:10px;margin-bottom:10px;font-size:11px;font-weight:800"><span id="loopBannerTxt">LOOP TEST ACTIVE</span><button class="btn-warn" style="padding:4px 8px;font-size:10px" onclick="setFixedMa(0)">RELEASE</button></div>
   <div class="nav">
@@ -65,7 +69,7 @@
     </div>
     <div class="card">
       <div class="ctitle" style="margin-bottom:6px"><span>Oscilloscope Trend <span style="color:#00d2ff">&bull;PV</span> <span style="color:#10b981">--mA</span></span><div class="row" style="width:auto;gap:4px"><button id="btnFreezeTrend" class="btn-outline" style="padding:3px 7px;font-size:10px" onclick="toggleFreezeTrend()">FREEZE</button><button class="btn-outline" style="padding:3px 7px;font-size:10px" onclick="clearTrendChart()">CLR</button></div></div>
-      <div id="trendStats" style="font-family:monospace;font-size:10px;color:#94a3b8;margin-bottom:6px">Touch chart to inspect • Min: --- | Max: ---</div>
+      <div id="trendStats" style="font-family:monospace;font-size:10px;color:#94a3b8;margin-bottom:6px">Touch chart to inspect &bull; Min: --- | Max: ---</div>
       <canvas id="trendCanvas" style="width:100%;height:175px;background:#070c15;border:1px solid #1e3a5f;border-radius:10px;display:block;touch-action:none"></canvas>
     </div>
   </div>
@@ -88,12 +92,15 @@
       <div class="ctitle"><span>3. Damping</span></div>
       <div class="row"><input type="number" step="any" id="inDamp" placeholder="Damping (sec)" /><button class="btn-primary" style="min-width:110px" onclick="writeDamping()">Write Damp</button></div>
     </div>
+    <div class="card">
+      <div class="ctitle"><span>4. Transfer Function</span><span id="tfRead" style="color:#00d2ff">---</span></div>
+      <div class="row"><select id="selTf"><option value="0">Linear (0)</option><option value="1">Square Root &radic; (1)</option></select><button class="btn-primary" style="min-width:110px" onclick="writeTransferFunc()">Write Func</button></div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span>5. Loop Digital / Polling Addr</span><span id="loopModeRead" style="color:#10b981">ANALOG (0)</span></div>
+      <div class="row"><input type="number" id="inPollAddr" min="0" max="63" placeholder="0=Analog | 1-63=Digital Loop" /><button class="btn-green" style="min-width:110px" onclick="writePollingAddress()">Set Addr</button></div>
+    </div>
   </div>
-  
-  
-    
-    
-    <div class="card"><div class="ctitle"><span>4. Transfer Function</span><span id="tfRead" style="color:#00d2ff">---</span></div><div class="row"><select id="selTf"><option value="0">Linear (0)</option><option value="1">Square Root &radic; (1)</option></select><button class="btn-primary" style="min-width:110px" onclick="writeTransferFunc()">Write Func</button></div></div><div class="card"><div class="ctitle"><span>5. Loop Digital / Polling Addr</span><span id="loopModeRead" style="color:#10b981">ANALOG (0)</span></div><div class="row"><input type="number" id="inPollAddr" min="0" max="63" placeholder="0=Analog | 1-63=Digital Loop" /><button class="btn-green" style="min-width:110px" onclick="writePollingAddress()">Set Addr</button></div></div>
   <div id="tab-calib" class="tab-pane" style="display:none">
     <div class="card">
       <div class="ctitle"><span>1. Zero &amp; Span Calibration</span></div>
@@ -116,7 +123,8 @@
     <div class="card">
       <div class="ctitle"><span>Device Service &amp; Raw HART Monitor</span><button class="btn-outline" style="padding:3px 8px;font-size:10px" onclick="document.getElementById('logBox').textContent=''">Clear</button></div>
       <div class="row" style="margin-bottom:8px"><button class="btn-outline" style="flex:1" onclick="sendHartFrame(window.HART.buildLongFrame(48),'Cmd 48 Diag')">Read Status</button><button class="btn-primary" style="flex:1" onclick="scanMultiDrop()">Scan 0-15</button><button class="btn-danger" style="flex:1" onclick="deviceReset()">Soft Reset</button></div>
-      <div class="row" style="margin-bottom:8px"><input type="text" id="inRawHex" placeholder="Raw Cmd Hex (e.g. 30 atau 0E)" /><button class="btn-primary" onclick="sendCustomHex()">Send Hex</button></div><div id="logBox" class="log">Ready.</div>
+      <div class="row" style="margin-bottom:8px"><input type="text" id="inRawHex" placeholder="Raw Cmd Hex (e.g. 30 atau 0E)" /><button class="btn-primary" onclick="sendCustomHex()">Send Hex</button></div>
+      <div id="logBox" class="log">Ready.</div>
     </div>
   </div>
   <script src="capacitor.js"></script><script src="hart-engine.js"></script><script src="app.js"></script><script src="ux-addon.js"></script><script src="pro-features.js"></script>
