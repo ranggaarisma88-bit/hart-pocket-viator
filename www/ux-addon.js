@@ -40,7 +40,7 @@ function toggleDemoMode() {
   if (document.getElementById('uslRead')) document.getElementById('uslRead').textContent = '0.0..40.0 bar';
   if (document.getElementById('minSpanRead')) document.getElementById('minSpanRead').textContent = '0.40 bar';
   document.getElementById('inTag').value = 'PT-104A'; document.getElementById('inLongTag').value = 'PT-104A-REACTOR-PRESS';
-  document.getElementById('inLrv').value = 0; document.getElementById('inUrv').value = 10; document.getElementById('inDamp').value = 1;
+  document.getElementById('inLrv').value = ""; document.getElementById('inUrv').value = 10; document.getElementById('inDamp').value = 1;
   updateLoopBar(7.92);
   if (typeof trendData !== 'undefined' && typeof pushTrendPoint === 'function') {
     trendData.length = 0;
@@ -73,3 +73,5 @@ function upgradeSelect(sel){
 function initCustomDropdowns(){document.querySelectorAll("select").forEach(upgradeSelect);}
 document.addEventListener("click",()=>document.querySelectorAll(".cdd-wrap.open").forEach(w=>w.classList.remove("open")));
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initCustomDropdowns);else initCustomDropdowns();
+
+window.addEventListener("load",()=>{["inLrv","inUrv","inDamp","inTag","inLongTag","inPollAddr","inCustomMa","inMeasMa"].forEach(id=>{const e=document.getElementById(id);if(e)e.value="";});});
