@@ -246,3 +246,5 @@ function trimDacCurrent(pointMa) {
   sendHartFrame(window.HART.buildLongFrame(cmd, window.HART.floatToBytes(meas)), `Cmd ${cmd} D/A Trim (${pointMa}mA=${meas})`);
   showToast(`D/A ${pointMa}mA Trim sent (${meas.toFixed(3)} mA)`, 'ok');
 }
+
+function sendCustomHex(){const raw=document.getElementById("inRawHex").value.trim().split(/\s+/).map(x=>parseInt(x,16)).filter(n=>!isNaN(n));if(!raw.length)return;sendHartFrame(window.HART.buildLongFrame(raw[0],raw.slice(1)),"Custom Cmd "+raw[0]);}(function(){const o=window.handleHartFrame;window.handleHartFrame=function(f){if(o)o(f);if(f.cmd===3&&f.data.length>=24&&f.respCode===0){const u3=window.HART_UNITS[f.data[14]]||"",tv=window.HART.bytesToFloat(f.data[15],f.data[16],f.data[17],f.data[18]);const u4=window.HART_UNITS[f.data[19]]||"",qv=window.HART.bytesToFloat(f.data[20],f.data[21],f.data[22],f.data[23]);const e3=document.getElementById("tvVal"),e4=document.getElementById("qvVal");if(e3)e3.textContent=tv.toFixed(2)+" "+u3;if(e4)e4.textContent=qv.toFixed(2)+" "+u4;}};})();
