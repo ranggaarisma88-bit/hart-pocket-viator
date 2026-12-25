@@ -97,10 +97,7 @@
     <div class="card">
       <div class="ctitle"><span>1. Zero &amp; Span Calibration</span></div>
       <button class="btn-danger" style="width:100%;margin-bottom:8px" onclick="zeroTrim()">Sensor Zero Trim &bull; PV = 0</button>
-      <div class="g2">
-        <button class="btn-warn" onclick="applyLowerSpan()">Apply Lower 4mA</button>
-        <button class="btn-primary" onclick="applyUpperSpan()">Apply Upper Span 20mA</button>
-      </div>
+      <div class="g2"><button class="btn-warn" onclick="applyLowerSpan()">Apply Lower (4 mA)</button><button class="btn-primary" onclick="applyUpperSpan()">Apply Upper (20 mA)</button></div>
     </div>
     <div class="card">
       <div class="ctitle"><span>2. Loop Test / Fixed mA</span></div>
@@ -108,9 +105,12 @@
       <div class="row" style="margin-top:8px"><input type="number" step="0.01" id="inCustomMa" placeholder="Custom mA (4.00 - 20.00)" /><button class="btn-warn" style="min-width:92px" onclick="setCustomMa()">Set mA</button></div>
       <button class="btn-outline" style="width:100%;margin-top:8px" onclick="setFixedMa(0)">Release Loop (Normal Mode)</button>
     </div>
+    <div class="card">
+      <div class="ctitle"><span>3. D/A Current Trim (Output Cal)</span></div>
+      <div class="row" style="margin-bottom:8px"><input type="number" step="0.001" id="inMeasMa" placeholder="Multimeter Reading (mA)" /></div>
+      <div class="g2"><button class="btn-warn" onclick="trimDacCurrent(4)">Trim 4mA DAC</button><button class="btn-primary" onclick="trimDacCurrent(20)">Trim 20mA DAC</button></div>
+    </div>
   </div>
-  
-    
   <div id="tab-diag" class="tab-pane" style="display:none">
     <div class="card">
       <div class="ctitle"><span>Device Service &amp; Raw HART Monitor</span><button class="btn-outline" style="padding:3px 8px;font-size:10px" onclick="document.getElementById('logBox').textContent=''">Clear</button></div>
