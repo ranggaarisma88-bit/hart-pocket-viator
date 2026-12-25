@@ -237,3 +237,12 @@ function writePollingAddress() {
 }
 
 (function(){const o=window.handleHartFrame;window.handleHartFrame=function(f){if(o)o(f);if(f.cmd===6&&f.data.length>=1&&f.respCode===0){const a=f.data[0];const el=document.getElementById("loopModeRead");if(el)el.textContent=a===0?"ANALOG (0)":"DIGITAL ("+a+")";showToast(a===0?"Mode: Analog 4-20mA (Addr 0)":"Loop Digital Active (Addr "+a+")","ok");}};})();
+
+function trimDacCurrent(pointMa) {
+  const meas = parseFloat(document.getElementById('inMeasMa').value);
+  if (isNaN(meas) || meas < 3.5 || meas > 20.5) { showToast('Enter measured multimeter mA (3.50 - 20.50)', 'warn'); return; }
+  const cmd = pointMa === 4 ? 45 : 46;
+  if (!confirm(`Confirm D/A Trim ${pointMa} mA using multimeter reading ${meas.toFixed(3)} mA?`)) return;
+  sendHartFrame(window.HART.buildLongFrame(cmd, window.HART.floatToBytes(meas)), `Cmd ${cmd} D/A Trim (${pointMa}mA=${meas})`);
+  showToast(`D/A ${pointMa}mA Trim sent (${meas.toFixed(3)} mA)`, 'ok');
+}
