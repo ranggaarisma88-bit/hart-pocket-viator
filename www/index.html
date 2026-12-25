@@ -13,8 +13,8 @@
     .card:focus-within{position:relative;z-index:500}.card{background:rgba(15,23,36,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,.18);box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);border-radius:14px;padding:12px;margin-bottom:10px}
     .ctitle{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-bottom:8px}
     .row{display:flex;gap:6px;align-items:center;width:100%}
-    select,input{flex:1;min-width:0;background:#0a0f18;color:#fff;border:1px solid #26354d;border-radius:10px;padding:9px 10px;font-size:13px}
-    button{flex-shrink:0;border:none;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:700}
+    select,input{width:100%;height:38px;flex:1;min-width:0;background:#0a0f18;color:#fff;border:1px solid #26354d;border-radius:10px;padding:0 10px;font-size:13px;line-height:38px}
+    button{flex-shrink:0;height:38px;border:1px solid transparent;border-radius:10px;padding:0 11px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
     .btn-primary{background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 12px rgba(2,132,199,.35)}
     .btn-green{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px rgba(5,150,105,.32)}
     .btn-warn{background:linear-gradient(135deg,rgba(245,158,11,.26),rgba(180,83,9,.38));color:#fbbf24;border:1px solid rgba(245,158,11,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
@@ -87,7 +87,7 @@
         <div><div class="mlbl" style="margin-bottom:4px">LRV (4 mA)</div><input type="number" step="any" id="inLrv" value="" placeholder="---" /></div>
         <div><div class="mlbl" style="margin-bottom:4px">URV (20 mA)</div><input type="number" step="any" id="inUrv" value="" placeholder="---" /></div>
       </div>
-      <div class="row"><button class="btn-outline" style="flex:1" onclick="readRange()">Read Range</button><button class="btn-primary" style="flex:1" onclick="writeRange()">Write Range</button></div>
+      <div class="g2"><button class="btn-outline" style="width:100%" onclick="readRange()">Read Range</button><button class="btn-primary" style="width:100%" onclick="writeRange()">Write Range</button></div>
     </div>
     <div class="card">
       <div class="ctitle"><span>3. Damping</span></div>
