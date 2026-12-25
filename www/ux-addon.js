@@ -50,3 +50,26 @@ function toggleDemoMode() {
 }
 
 setInterval(()=>{const b=document.getElementById("connBadge"),l=document.getElementById("btLamp");if(!b||!l)return;const on=b.classList.contains("connected");l.style.color=on?"#38bdf8":"#64748b";l.style.background=on?"rgba(14,165,233,.22)":"rgba(30,41,59,.6)";l.style.borderColor=on?"#38bdf8":"#334155";l.style.boxShadow=on?"0 0 12px rgba(56,189,248,.65)":"none";},400);
+
+function upgradeSelect(sel){
+  if(!sel||sel.dataset.cddDone)return;
+  sel.dataset.cddDone="1";sel.classList.add("cdd-native");
+  const wrap=document.createElement("div");wrap.className="cdd-wrap";
+  const btn=document.createElement("button");btn.type="button";btn.className="cdd-btn";
+  const lbl=document.createElement("span");lbl.style.cssText="overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+  btn.appendChild(lbl);const menu=document.createElement("div");menu.className="cdd-menu";
+  function rebuild(){
+    menu.innerHTML="";const cur=sel.options[sel.selectedIndex];lbl.textContent=cur?cur.textContent:"-- Select --";
+    Array.from(sel.options).forEach((o,i)=>{
+      const it=document.createElement("div");it.className="cdd-opt"+(i===sel.selectedIndex?" active":"");it.textContent=o.textContent;
+      it.onclick=(e)=>{e.stopPropagation();sel.selectedIndex=i;sel.dispatchEvent(new Event("change",{bubbles:true}));rebuild();wrap.classList.remove("open");};
+      menu.appendChild(it);
+    });
+  }
+  btn.onclick=(e)=>{e.stopPropagation();document.querySelectorAll(".cdd-wrap.open").forEach(w=>{if(w!==wrap)w.classList.remove("open");});wrap.classList.toggle("open");};
+  new MutationObserver(rebuild).observe(sel,{childList:true,subtree:true});sel.addEventListener("change",rebuild);rebuild();
+  wrap.appendChild(btn);wrap.appendChild(menu);sel.parentNode.insertBefore(wrap,sel.nextSibling);
+}
+function initCustomDropdowns(){document.querySelectorAll("select").forEach(upgradeSelect);}
+document.addEventListener("click",()=>document.querySelectorAll(".cdd-wrap.open").forEach(w=>w.classList.remove("open")));
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initCustomDropdowns);else initCustomDropdowns();
