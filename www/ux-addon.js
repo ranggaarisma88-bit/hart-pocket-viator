@@ -48,3 +48,5 @@ function toggleDemoMode() {
   }
   showToast('Demo Mode Active (Tap Exit to exit)', 'ok');
 }
+
+setInterval(()=>{const b=document.getElementById("connBadge"),l=document.getElementById("btLamp");if(!b||!l)return;const on=b.classList.contains("connected");l.style.color=on?"#38bdf8":"#64748b";l.style.background=on?"rgba(14,165,233,.22)":"rgba(30,41,59,.6)";l.style.borderColor=on?"#38bdf8":"#334155";l.style.boxShadow=on?"0 0 12px rgba(56,189,248,.65)":"none";},400);
