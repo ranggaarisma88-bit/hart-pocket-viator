@@ -91,8 +91,8 @@
   </div>
   
   
-    <div class="card"><div class="ctitle"><span>4. Transfer Function</span><span id="tfRead" style="color:#00d2ff">---</span></div><div class="row"><select id="selTf"><option value="0">Linear (0)</option><option value="1">Square Root &radic; (1)</option></select><button class="btn-primary" style="min-width:110px" onclick="writeTransferFunc()">Write Func</button></div></div>
-    <div class="card"><div class="ctitle"><span>5. Loop Digital / Polling Addr</span><span id="loopModeRead" style="color:#10b981">ANALOG (0)</span></div><div class="row"><input type="number" id="inPollAddr" min="0" max="63" placeholder="0=Analog | 1-63=Digital Loop" /><button class="btn-green" style="min-width:110px" onclick="writePollingAddress()">Set Addr</button></div></div>
+    
+    
   <div id="tab-calib" class="tab-pane" style="display:none">
     <div class="card">
       <div class="ctitle"><span>1. Zero &amp; Span Calibration</span></div>
@@ -110,7 +110,7 @@
     </div>
   </div>
   
-    <div class="card"><div class="ctitle"><span>3. D/A Current Trim (Output Cal)</span></div><div class="row" style="margin-bottom:8px"><input type="number" step="0.001" id="inMeasMa" placeholder="Multimeter Reading (mA)" /></div><div class="g2"><button class="btn-warn" onclick="trimDacCurrent(4)">Trim 4mA DAC</button><button class="btn-primary" onclick="trimDacCurrent(20)">Trim 20mA DAC</button></div></div>
+    
   <div id="tab-diag" class="tab-pane" style="display:none">
     <div class="card">
       <div class="ctitle"><span>Device Service &amp; Raw HART Monitor</span><button class="btn-outline" style="padding:3px 8px;font-size:10px" onclick="document.getElementById('logBox').textContent=''">Clear</button></div>
