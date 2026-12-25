@@ -14,14 +14,15 @@ function updateLoopBar(ma) {
 function toggleDemoMode() {
   const btn = document.querySelector('button[onclick="toggleDemoMode()"]');
   if (_demoActive) {
+    ["inLrv","inUrv","inDamp","inTag","inLongTag"].forEach(id=>{const e=document.getElementById(id);if(e)e.value="";});
     _demoActive = false;
     if (btn) { btn.textContent = 'Demo'; btn.className = 'btn-outline'; }
     document.getElementById('devMfr').textContent = 'No Device';
     document.getElementById('devTag').textContent = 'TAG: --------';
-    document.getElementById('pvVal').textContent = '0.000'; document.getElementById('pvUnit').textContent = '---';
-    document.getElementById('maVal').textContent = '4.000 mA'; document.getElementById('pctVal').textContent = '0.00 %';
-    document.getElementById('lrvRead').textContent = '0.000'; document.getElementById('urvRead').textContent = '100.000';
-    document.getElementById('svVal').textContent = '---'; document.getElementById('dampRead').textContent = '0.00 s';
+    document.getElementById('pvVal').textContent = "---"; document.getElementById('pvUnit').textContent = '---';
+    document.getElementById('maVal').textContent = "---"; document.getElementById('pctVal').textContent = "---";
+    document.getElementById('lrvRead').textContent = "---"; document.getElementById('urvRead').textContent = "---";
+    document.getElementById('svVal').textContent = '---'; document.getElementById('dampRead').textContent = "---";
     if (document.getElementById('uslRead')) document.getElementById('uslRead').textContent = '---';
     if (document.getElementById('minSpanRead')) document.getElementById('minSpanRead').textContent = '---';
     updateLoopBar(4);
