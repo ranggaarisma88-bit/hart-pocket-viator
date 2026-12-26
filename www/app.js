@@ -28,9 +28,10 @@ function populateUnitSelect() {
     sel.appendChild(opt);
   });
 }
-function refreshBtDevices() {
+function refreshBtDevices(btn) {
   const bt = getBt();
-  if (!bt) { log('Bluetooth plugin ready on Android APK.'); return; }
+  if (!bt) { log('Bluetooth plugin ready on Android APK.'); btnResult(btn, 'err'); return; }
+  btnWait(btn);
   bt.list(devices => {
     const sel = document.getElementById('btSelect');
     sel.innerHTML = '';
@@ -41,11 +42,13 @@ function refreshBtDevices() {
       sel.appendChild(opt);
     });
     log(`Found ${devices.length} paired device(s).`);
-  }, err => log('BT List Error: ' + JSON.stringify(err)));
+    btnResult(btn, devices.length ? 'ok' : 'warn');
+    if (btn) notify(`${devices.length} perangkat ter-pairing`, devices.length ? 'ok' : 'warn');
+  }, err => { log('BT List Error: ' + JSON.stringify(err)); btnResult(btn, 'err'); if (btn) notify('Gagal membaca daftar Bluetooth', 'err'); });
 }
 function setConnState(state) {
   isConnected = state;
-  if (!state) clearTxQueue();
+  if (!state) { clearTxQueue(); loopOnDisconnect(); }
   const badge = document.getElementById('connBadge'), btn = document.getElementById('btnConnect');
   badge.textContent = state ? 'CONNECTED' : 'DISCONNECTED';
   badge.className = state ? 'badge connected' : 'badge';
@@ -117,6 +120,7 @@ function finishTx(ok, respCode) {
     else {
       log(`Tidak ada balasan: ${job.label}`);
       job.btns.forEach(b => btnResult(b, 'err'));
+      if (job.cmd === 40) loopUnknown();
       if (job.btns.length) notify(`Tidak ada balasan: ${job.label}`, 'err');
     }
   } else if (job.btns.length) {
@@ -136,6 +140,7 @@ function clearTxQueue() {
 function onHartFrame(f) {
   if ((f.delim & 0x07) !== 0x06) return; // hanya balasan dari device (abaikan echo)
   try { handleHartFrame(f); } catch (e) { log('RX Error Cmd ' + f.cmd + ': ' + e.message); }
+  updateLoopLock(f, _txBusy && _txBusy.cmd === f.cmd ? _txBusy : null);
   if (_txBusy && f.cmd === _txBusy.cmd) finishTx(f.respCode !== 32, f.respCode); // 32 = device busy
 }
 let _lastScanTs = 0;
@@ -190,6 +195,7 @@ function applyUpperSpan() {
   setTimeout(() => { readRange(); readLiveVars(); }, 700);
 }
 function setFixedMa(ma) {
+  if (isConnected && ma > 0) loopLockNow(ma);
   sendHartFrame(window.HART.buildLongFrame(40, window.HART.floatToBytes(ma)), ma === 0 ? 'Cmd 40 Release Loop' : `Cmd 40 Fixed ${ma}mA`);
 }
 function setCustomMa() {
@@ -300,17 +306,22 @@ window.forceSyncSelectUI = function(id, val) {
   }
 };
 
+// Satu tombol Refresh: terhubung = baca ulang transmitter, belum = perbarui daftar Bluetooth
 function smartRefresh() {
-  const st = document.getElementById('btStatus');
-  const isConn = st && st.textContent.toUpperCase().includes('CONNECTED') && !st.textContent.toUpperCase().includes('DISCONNECTED');
-  if (isConn) {
-    if (typeof showToast === 'function') showToast('Refreshing HART device parameters...');
-    scanHartDevice();
-  } else {
-    if (typeof refreshBTDevices === 'function') refreshBTDevices();
+  const btn = window._activeBtn;
+  if (!isConnected) { notify('Memperbarui daftar Bluetooth...', 'info'); refreshBtDevices(btn); return; }
+  const discard = document.getElementById('btnDiscardTrex');
+  if (discard && discard.style.display.includes('inline')) {
+    if (!confirm('Ada perubahan yang belum di-SEND. Buang dan baca ulang dari transmitter?')) return;
+    window.discardConfigChanges();
   }
+  notify('Membaca ulang data transmitter...', 'info');
+  const longTag = document.getElementById('inLongTag');
+  if (longTag) longTag.value = '';
+  window._activeBtn = btn; // tombol menunggu semua command di bawah selesai
+  scanHartDevice();
+  [13, 20, 15, 14, 3].forEach(cmd => sendHartFrame(window.HART.buildLongFrame(cmd), `Cmd ${cmd} Refresh`));
 }
-
 
 window.addEventListener('load', () => {
   setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 250);
@@ -421,4 +432,81 @@ function btnResult(btn, state) {
     window._activeBtn = btn;
     setTimeout(() => { window._activeBtn = null; }, 0);
   }, true);
+})();
+
+// ===== Indikator kunci loop test: tetap tampil sampai loop di-RELEASE =====
+const svgIcon = d => `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.12em;margin-right:5px">${d}</svg>`;
+const SVG_LOCK = svgIcon('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>');
+const SVG_WARN = svgIcon('<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>');
+// Lampu hanya padam setelah RELEASE dikonfirmasi (atau device menolak perintah kunci)
+let _loop = { locked: false, ma: null, confirmed: null, unknown: false };
+function loopLockNow(ma) {
+  _loop.locked = true; _loop.ma = ma; _loop.unknown = false;
+  loopMarkButton(ma);
+  loopRender();
+}
+function loopBannerShow(text, icon = SVG_LOCK) {
+  const b = document.getElementById('loopBanner'), t = document.getElementById('loopBannerTxt');
+  if (t) t.innerHTML = icon + text; // text hanya teks tetap dan angka
+  if (b) b.style.display = 'flex';
+}
+function loopMarkButton(ma) {
+  document.querySelectorAll('button[onclick^="setFixedMa("], button[onclick="setCustomMa()"]').forEach(b => b.classList.remove('loop-locked'));
+  if (ma === null) return;
+  const chip = [4, 8, 12, 16, 20].find(v => Math.abs(v - ma) < 0.005);
+  const btn = document.querySelector(chip ? `.chip[onclick="setFixedMa(${chip})"]` : 'button[onclick="setCustomMa()"]');
+  if (btn) btn.classList.add('loop-locked');
+}
+function loopRender() {
+  if (_loop.unknown) { loopBannerShow('STATUS LOOP TIDAK PASTI - tekan RELEASE', SVG_WARN); return; }
+  const ma = _loop.ma;
+  const maEl = document.getElementById('maVal'), pctEl = document.getElementById('pctVal');
+  if (!Number.isFinite(ma)) { loopBannerShow('LOOP TERKUNCI'); return; }
+  const pct = (((ma - 4) / 16) * 100).toFixed(2);
+  loopBannerShow(`LOOP TERKUNCI: ${ma.toFixed(3)} mA • ${pct} %`);
+  if (maEl) maEl.innerHTML = `${SVG_LOCK}${ma.toFixed(3)} mA`;
+  if (pctEl) pctEl.innerHTML = `${SVG_LOCK}${pct} %`;
+  if (typeof updateLoopBar === 'function') updateLoopBar(ma);
+}
+function loopRelease() {
+  _loop = { locked: false, ma: null, confirmed: null, unknown: false };
+  const b = document.getElementById('loopBanner');
+  if (b) b.style.display = 'none';
+  loopMarkButton(null);
+  ['maVal', 'pctVal'].forEach(id => { const e = document.getElementById(id); if (e) e.textContent = e.textContent; }); // membuang ikon SVG
+}
+function loopUnknown() { _loop.unknown = true; loopBannerShow('STATUS LOOP TIDAK PASTI - tekan RELEASE', SVG_WARN); }
+function loopOnDisconnect() {
+  if (!_loop.locked) return;
+  loopBannerShow('TERPUTUS - loop mungkin masih terkunci. Connect lagi lalu RELEASE', SVG_WARN);
+}
+function updateLoopLock(f, req) {
+  if (f.respCode & 0x80) return; // error komunikasi: status byte tidak valid
+  const flt = () => window.HART.bytesToFloat(f.data[0], f.data[1], f.data[2], f.data[3]);
+  if (f.cmd === 40 && req) {
+    if (f.respCode === 32) return; // busy: ditangani sebagai tidak ada balasan
+    const at = (req.frame[5] & 0x80) ? 13 : 9;
+    const asked = window.HART.bytesToFloat(...req.frame.slice(at, at + 4));
+    if ([2, 3, 4, 5, 6, 7, 9, 11, 16, 64].includes(f.respCode)) { // ditolak device
+      if (asked === 0) return; // RELEASE ditolak: tetap terkunci
+      if (_loop.confirmed === null) loopRelease(); else loopLockNow(_loop.confirmed);
+      return;
+    }
+    if (asked === 0) { loopRelease(); return; }
+    loopLockNow(f.data.length >= 4 ? flt() : asked);
+    _loop.confirmed = _loop.ma;
+    return;
+  }
+  // loop sudah terkunci dari sebelumnya (mis. aplikasi dibuka ulang)
+  if (!_loop.locked && (f.devStatus & 0x08) && f.cmd === 3 && f.data.length >= 9) {
+    loopLockNow(flt()); _loop.confirmed = _loop.ma;
+    return;
+  }
+  if (_loop.locked) loopRender();
+}
+(function initLoopStyle() {
+  if (!document.head) return;
+  const css = document.createElement('style');
+  css.textContent = '#loopBanner{position:sticky;top:30px;z-index:600;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}button.loop-locked{background:#f59e0b!important;color:#0f172a!important;border-color:#fbbf24!important;box-shadow:0 0 14px #f59e0b!important}';
+  document.head.appendChild(css);
 })();
