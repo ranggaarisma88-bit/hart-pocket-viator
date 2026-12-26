@@ -189,7 +189,7 @@ function handleHartFrame(f) {
     const minSpan = window.HART.bytesToFloat([f.data[12], f.data[13], f.data[14], f.data[15]]);
     const uslEl = document.getElementById("uslRead");
     const spanEl = document.getElementById("minSpanRead");
-    if (uslEl) uslEl.textContent = `${lsl.toFixed(2)} / ${lsl.toFixed(2)} ${sUnit}`.trim();
+    if (uslEl) uslEl.textContent = `${lsl.toFixed(2)} / ${usl.toFixed(2)} ${sUnit}`.trim();
     if (spanEl) spanEl.textContent = `${minSpan.toFixed(2)} ${sUnit}`.trim();
   }
 
