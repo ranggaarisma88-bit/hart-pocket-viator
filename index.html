@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>HART</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+    body{background-color:#060911;color:#e2e8f0;padding:34px 12px 24px;width:100%;overflow-x:hidden;background-image:radial-gradient(circle at 18% 0%,rgba(0,210,255,.16) 0%,transparent 42%),radial-gradient(circle at 88% 85%,rgba(16,185,129,.10) 0%,transparent 45%),linear-gradient(rgba(30,41,59,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(30,41,59,.22) 1px,transparent 1px);background-size:100% 100%,100% 100%,22px 22px,22px 22px;background-attachment:fixed}
+    .hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .badge{padding:5px 10px;border-radius:20px;font-size:10px;font-weight:800;background:#1e293b;color:#94a3b8;border:1px solid #334155}
+    .badge.connected{background:rgba(16,185,129,.18);color:#34d399;border-color:#10b981}
+    .card:focus-within{position:relative;z-index:500}.card{background:rgba(15,23,36,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,.18);box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);border-radius:14px;padding:12px;margin-bottom:10px}
+    .ctitle{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-bottom:8px}
+    .row{display:flex;gap:6px;align-items:center;width:100%}
+    select,input{width:100%;height:38px;flex:1;min-width:0;background:#0a0f18;color:#fff;border:1px solid #26354d;border-radius:10px;padding:0 10px;font-size:13px;line-height:38px}
+    button{flex-shrink:0;height:38px;border:1px solid transparent;border-radius:10px;padding:0 11px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+    .btn-primary{background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 12px rgba(2,132,199,.35)}
+    .btn-green{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px rgba(5,150,105,.32)}
+    .btn-warn{background:linear-gradient(135deg,rgba(245,158,11,.26),rgba(180,83,9,.38));color:#fbbf24;border:1px solid rgba(245,158,11,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+    .btn-danger{background:linear-gradient(135deg,rgba(239,68,68,.26),rgba(153,27,27,.42));color:#fca5a5;border:1px solid rgba(239,68,68,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+    .btn-outline{background:rgba(30,41,59,.55);color:#e2e8f0;border:1px solid #334155;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+    .nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#06090f;padding:5px;border-radius:12px;border:1px solid #243247;margin-bottom:10px}
+    .nav-btn{background:transparent;color:#94a3b8;padding:8px 2px;border-radius:8px;font-size:11px;font-weight:800}.nav-btn.active{background:#00d2ff;color:#04131f}
+    .pv-box{background:#091322;border:1px solid #1d4ed8;border-radius:12px;padding:14px;text-align:center;margin-bottom:10px}
+    .pv-val{font-size:34px;font-weight:800;color:#fff;font-family:monospace}.pv-unit{font-size:15px;font-weight:700;color:#00d2ff;margin-left:4px}
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.met{background:#080c14;border:1px solid #1e2b3f;border-radius:10px;padding:8px 10px}
+    .mlbl{font-size:10px;color:#94a3b8;text-transform:uppercase}.mval{font-size:14px;font-weight:700;color:#fff;margin-top:2px;font-family:monospace}
+    .cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:6px}.chip{padding:8px 2px;font-size:11px;background:rgba(15,23,42,.65);color:#cbd5e1;border:1px solid rgba(56,189,248,.22);border-radius:8px}
+    .log{background:#05080f;border:1px solid #1e293b;border-radius:10px;padding:10px;font-family:monospace;font-size:11px;color:#7dd3fc;height:180px;overflow-y:auto;white-space:pre-wrap}
+  .cdd-wrap{position:relative;flex:1;min-width:0}.cdd-btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(10,15,24,.92);color:#e2e8f0;border:1px solid rgba(56,189,248,.28);border-radius:10px;padding:9px 11px;font-size:13px;text-align:left}.cdd-btn:after{content:"\25BE";color:#38bdf8;font-size:12px}.cdd-menu{display:none;position:absolute;left:0;right:0;top:calc(100% + 5px);z-index:9999;max-height:220px;overflow-y:auto;background:#09101d;border:1px solid rgba(56,189,248,.35);border-radius:10px;box-shadow:0 14px 32px rgba(0,0,0,.65);padding:4px}.cdd-wrap.open .cdd-menu{display:block}.cdd-opt{padding:8px 10px;border-radius:7px;font-size:12px;color:#cbd5e1}.cdd-opt.active{background:rgba(14,165,233,.22);color:#fff}select.cdd-native{display:none!important}
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <div style="display:flex;align-items:center;gap:10px">
+      <svg width="34" height="34" viewBox="0 0 512 512" style="border-radius:8px;flex-shrink:0;border:1px solid #1e3a5f"><rect width="512" height="512" fill="#0b111b"/><path d="M56 320 Q106 235 156 320 T256 320 T356 320 T456 320" fill="none" stroke="#00d2ff" stroke-width="26" stroke-linecap="round"/><text x="256" y="225" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="900" font-size="125">HART</text></svg>
+      <div><div style="font-size:19px;font-weight:800;color:#fff;line-height:1.1">HART</div><div style="font-size:11px;color:#00d2ff;font-weight:600">Field Communicator</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px"><span id="btLamp" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:rgba(30,41,59,.6);border:1px solid #334155;color:#64748b;transition:all .3s"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg></span><div id="connBadge" class="badge">DISCONNECTED</div></div>
+  </div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center"><select id="btSelect"><option value="">-- Select --</option></select><button class="btn-outline" style="width:100%" onclick="smartRefresh()">Refresh</button><button id="btnConnect" class="btn-primary" style="width:100%" onclick="toggleConnect()">Connect</button></div>
+    <div style="margin-top:8px"><button id="btnDemo" class="btn-outline" style="width:100%" onclick="toggleDemoMode()">Demo</button></div>
+  </div>
+  <div id="loopBanner" style="display:none;justify-content:space-between;align-items:center;background:rgba(245,158,11,.18);border:1px solid #f59e0b;color:#fbbf24;padding:8px 12px;border-radius:10px;margin-bottom:10px;font-size:11px;font-weight:800"><span id="loopBannerTxt">LOOP TEST ACTIVE</span><button class="btn-warn" style="padding:4px 8px;font-size:10px" onclick="setFixedMa(0)">RELEASE</button></div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="switchTab('online',this)">ONLINE</button>
+    <button class="nav-btn" onclick="switchTab('config',this)">CONFIG</button>
+    <button class="nav-btn" onclick="switchTab('calib',this)">CALIBRATE</button>
+    <button class="nav-btn" onclick="switchTab('diag',this)">DIAG/LOG</button>
+  </div>
+  <div id="tab-online" class="tab-pane">
+    <div class="card">
+      <div class="ctitle"><span>Process Variables</span><span id="devMfr" style="color:#00d2ff">No Device</span></div>
+      <div class="pv-box"><div style="font-size:11px;color:#94a3b8;margin-bottom:2px" id="devTag">TAG: --------</div><span class="pv-val" id="pvVal">---</span><span class="pv-unit" id="pvUnit">---</span></div>
+      <div style="background:#080d16;border:1px solid #26354d;border-radius:8px;height:10px;overflow:hidden;margin-bottom:10px"><div id="maBarFill" style="height:100%;width:0%;background:linear-gradient(90deg,#00d2ff,#10b981);transition:width .35s"></div></div>
+      <div class="g2">
+        <div class="met"><div class="mlbl">Loop Current</div><div class="mval" id="maVal">---</div></div>
+        <div class="met"><div class="mlbl">% of Range</div><div class="mval" id="pctVal">---</div></div>
+        <div class="met"><div class="mlbl">LRV (4 mA)</div><div class="mval" id="lrvRead">---</div></div>
+        <div class="met"><div class="mlbl">URV (20 mA)</div><div class="mval" id="urvRead">---</div></div>
+        <div class="met"><div class="mlbl">Secondary Var (SV)</div><div class="mval" id="svVal">---</div></div>
+        <div class="met"><div class="mlbl">Tertiary Var (TV)</div><div class="mval" id="tvVal">---</div></div>
+        <div class="met"><div class="mlbl">Quaternary Var (QV)</div><div class="mval" id="qvVal">---</div></div>
+        <div class="met"><div class="mlbl">Damping Time</div><div class="mval" id="dampRead">---</div></div>
+        <div class="met"><div class="mlbl">Sensor LSL / USL</div><div class="mval" id="uslRead">---</div></div>
+        <div class="met"><div class="mlbl">Min Span</div><div class="mval" id="minSpanRead">---</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctitle" style="margin-bottom:6px"><span>Oscilloscope Trend <span style="color:#00d2ff">&bull;PV</span> <span style="color:#10b981">--mA</span></span><div class="row" style="width:auto;gap:4px"><button id="btnFreezeTrend" class="btn-outline" style="padding:3px 7px;font-size:10px" onclick="toggleFreezeTrend()">FREEZE</button><button class="btn-outline" style="padding:3px 7px;font-size:10px" onclick="clearTrendChart()">CLR</button></div></div>
+      <div id="trendStats" style="font-family:monospace;font-size:10px;color:#94a3b8;margin-bottom:6px">Touch chart to inspect &bull; Min: --- | Max: ---</div>
+      <canvas id="trendCanvas" style="width:100%;height:175px;background:#070c15;border:1px solid #1e3a5f;border-radius:10px;display:block;touch-action:none"></canvas>
+    </div>
+  </div>
+
+  <div id="tab-config" class="tab-pane" style="display:none">
+    <div class="card" id="trexSendBar" style="border:1px solid rgba(245,158,11,0.35);background:rgba(245,158,11,0.08)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#fbbf24;letter-spacing:.6px">PARAMETER SYNC</div>
+          <div id="trexPendingInfo" style="font-size:11px;color:#94a3b8;margin-top:2px">Edit parameter lalu tekan SEND</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button id="btnDiscardTrex" class="btn-outline" style="padding:8px 10px;font-size:11px;display:none" onclick="discardConfigChanges()">Discard</button>
+          <button id="btnSendTrex" class="btn-outline" style="padding:8px 16px;font-size:12px;font-weight:700;min-width:90px" onclick="sendConfigBatch()">SEND</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px"><span>1. TAG &amp; ENGINEERING UNIT</span></div>
+      <div style="margin-bottom:10px">
+        <div class="nlbl" style="margin-bottom:5px">SHORT TAG</div>
+        <input type="text" id="inTag" maxlength="8" placeholder="Short Tag (8 chars)" />
+      </div>
+      <div style="margin-bottom:10px">
+        <div class="nlbl" style="margin-bottom:5px">HART 7 LONG TAG</div>
+        <input type="text" id="inLongTag" maxlength="32" placeholder="HART 7 Long Tag (32 chars)" />
+      </div>
+      <div>
+        <div class="nlbl" style="margin-bottom:5px">ENGINEERING UNIT</div>
+        <select id="selUnit"></select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px"><span>2. RANGE VALUES (LRV / URV)</span></div>
+      <div class="g2">
+        <div>
+          <div class="nlbl" style="margin-bottom:5px">LRV (4 MA)</div>
+          <input type="number" step="any" id="inLrv" placeholder="---" />
+        </div>
+        <div>
+          <div class="nlbl" style="margin-bottom:5px">URV (20 MA)</div>
+          <input type="number" step="any" id="inUrv" placeholder="---" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:12px"><span>3. DAMPING &amp; TRANSFER FUNCTION</span></div>
+      <div style="margin-bottom:10px">
+        <div class="nlbl" style="margin-bottom:5px">DAMPING TIME (SEC)</div>
+        <input type="number" step="any" id="inDamp" placeholder="Damping (sec)" />
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+          <span class="nlbl">TRANSFER FUNCTION</span>
+          <span id="tfRead" style="font-size:11px;font-weight:700;color:#00d2ff">---</span>
+        </div>
+        <select id="selTF">
+          <option value="0">Linear</option>
+          <option value="1">Square Root</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span>4. POLLING ADDRESS</span>
+        <span id="loopModeRead" style="color:#10b981;font-size:11px">ANALOG (0)</span>
+      </div>
+      <div>
+        <div class="nlbl" style="margin-bottom:5px">ADDRESS (0 = ANALOG | 1..63 = MULTIDROP)</div>
+        <input type="number" step="1" id="inPollAddr" min="0" max="63" placeholder="0" />
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-calib" class="tab-pane" style="display:none">
+    <div class="card">
+      <div class="ctitle"><span>1. Zero &amp; Span Calibration</span></div>
+      <button class="btn-danger" style="width:100%;margin-bottom:8px" onclick="zeroTrim()">Sensor Zero Trim &bull; PV = 0</button>
+      <div class="g2"><button class="btn-warn" onclick="applyLowerSpan()">Apply Lower (4 mA)</button><button class="btn-primary" onclick="applyUpperSpan()">Apply Upper (20 mA)</button></div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span>2. Loop Test / Fixed mA</span></div>
+      <div class="cgrid"><button class="chip" onclick="setFixedMa(4)">4 mA</button><button class="chip" onclick="setFixedMa(8)">8 mA</button><button class="chip" onclick="setFixedMa(12)">12 mA</button><button class="chip" onclick="setFixedMa(16)">16 mA</button><button class="chip" onclick="setFixedMa(20)">20 mA</button></div>
+      <div class="row" style="margin-top:8px"><input type="number" step="0.01" id="inCustomMa" placeholder="Custom mA (4.00 - 20.00)" /><button class="btn-warn" style="min-width:92px" onclick="setCustomMa()">Set mA</button></div>
+      <button class="btn-outline" style="width:100%;margin-top:8px" onclick="setFixedMa(0)">Release Loop (Normal Mode)</button>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span>3. D/A Current Trim (Output Cal)</span></div>
+      <div class="row" style="margin-bottom:8px"><input type="number" step="0.001" id="inMeasMa" placeholder="Multimeter Reading (mA)" /></div>
+      <div class="g2"><button class="btn-warn" onclick="trimDacCurrent(4)">Trim 4mA DAC</button><button class="btn-primary" onclick="trimDacCurrent(20)">Trim 20mA DAC</button></div>
+    </div>
+  </div>
+  <div id="tab-diag" class="tab-pane" style="display:none">
+    <div class="card">
+      <div class="ctitle"><span>Device Service &amp; Raw HART Monitor</span><button class="btn-outline" style="padding:3px 8px;font-size:10px" onclick="document.getElementById('logBox').textContent=''">Clear</button></div>
+      <div class="row" style="margin-bottom:8px"><button class="btn-outline" style="flex:1" onclick="sendHartFrame(window.HART.buildLongFrame(48),'Cmd 48 Diag')">Read Status</button><button class="btn-primary" style="flex:1" onclick="scanMultiDrop()">Scan 0-15</button><button class="btn-danger" style="flex:1" onclick="deviceReset()">Soft Reset</button></div>
+      <div class="row" style="margin-bottom:8px"><input type="text" id="inRawHex" placeholder="Raw Cmd Hex (e.g. 30 atau 0E)" /><button class="btn-primary" onclick="sendCustomHex()">Send Hex</button></div>
+      <div id="logBox" class="log">Ready.</div>
+    </div>
+  </div>
+  <script src="capacitor.js"></script><script src="hart-engine.js"></script><script src="app.js"></script><script src="ux-addon.js"></script><script src="pro-features.js"></script>
+</body></html>
