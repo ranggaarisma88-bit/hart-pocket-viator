@@ -41,7 +41,7 @@
   </div>
   <div class="card">
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center"><select id="btSelect"><option value="">-- Select --</option></select><button class="btn-outline" style="width:100%" onclick="refreshBtDevices()">Refresh</button><button id="btnConnect" class="btn-primary" style="width:100%" onclick="toggleConnect()">Connect</button></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px"><button class="btn-green" style="width:100%" onclick="scanHartDevice()">Scan</button><button id="btnPoll" class="btn-outline" style="width:100%" onclick="toggleLivePoll()">Live: OFF</button><button id="btnDemo" class="btn-outline" style="width:100%" onclick="toggleDemoMode()">Demo</button></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><button class="btn-green" style="width:100%" onclick="scanHartDevice()">Scan Device</button><button id="btnDemo" class="btn-outline" style="width:100%" onclick="toggleDemoMode()">Demo</button></div>
   </div>
   <div id="loopBanner" style="display:none;justify-content:space-between;align-items:center;background:rgba(245,158,11,.18);border:1px solid #f59e0b;color:#fbbf24;padding:8px 12px;border-radius:10px;margin-bottom:10px;font-size:11px;font-weight:800"><span id="loopBannerTxt">LOOP TEST ACTIVE</span><button class="btn-warn" style="padding:4px 8px;font-size:10px" onclick="setFixedMa(0)">RELEASE</button></div>
   <div class="nav">

@@ -51,6 +51,7 @@ function setConnState(state) {
   btn.textContent = state ? 'Disconnect' : 'Connect';
   btn.className = state ? 'btn-danger' : 'btn-primary';
   if (!state && pollTimer) toggleLivePoll();
+  if (state && !pollTimer) setTimeout(() => { if (!pollTimer) toggleLivePoll(); }, 1800);
 }
 function toggleConnect() {
   const bt = getBt();
@@ -62,7 +63,7 @@ function toggleConnect() {
   bt.connect(addr, () => {
     setConnState(true); log('Connected to Viator!');
     bt.subscribeRawData(raw => window.HART.parseFrames(new Uint8Array(raw)).forEach(handleHartFrame), err => log('RX Error: ' + err));
-    setTimeout(scanHartDevice, 450);
+    setTimeout(() => { scanHartDevice(); setTimeout(readRange, 550); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(13), "Cmd 13 Read Tag"), 1100); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(20), "Cmd 20 Read Long Tag"), 1600); }, 450);
   }, err => { setConnState(false); log('Connect failed: ' + JSON.stringify(err)); });
 }
 function sendHartFrame(frameBytes, label) {
@@ -71,7 +72,7 @@ function sendHartFrame(frameBytes, label) {
   log(`TX (${label}): ${toHex(frameBytes)}`);
   bt.write(frameBytes.buffer, () => {}, err => log('TX Error: ' + err));
 }
-function scanHartDevice() { sendHartFrame(window.HART.buildShortFrame(0), 'Cmd 0 Identity'); }
+function scanHartDevice() { sendHartFrame(window.HART.buildShortFrame(0), 'Cmd 0 Identity'); setTimeout(readRange, 550); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(13), 'Cmd 13 Read Tag'), 1100); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(20), 'Cmd 20 Read Long Tag'), 1600); }
 function readLiveVars() { sendHartFrame(window.HART.buildLongFrame(3), 'Cmd 3 Live PV/mA'); }
 function readRange() { sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Read Range/Damp'); }
 function writeTag() {
