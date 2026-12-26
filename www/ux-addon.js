@@ -143,8 +143,29 @@ window.addEventListener("load",()=>{["inLrv","inUrv","inDamp","inTag","inLongTag
     dirty.clear();
     updateTrexUI();
   };
+  // isi nilai dari backup dan tandai sebagai perubahan
+  window.setTrexValue = function(id, value) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value = String(value);
+    if (el.tagName === "SELECT") el.dispatchEvent(new Event("change"));
+    if (el.value !== baseline[id]) dirty.add(id); else dirty.delete(id);
+    updateTrexUI();
+  };
+  function showValue(id, value) {
+    const el = document.getElementById(id);
+    if (el && el.tagName === "SELECT") {
+      const o = Array.from(el.options).find(x => x.value === value);
+      return o ? o.textContent : value;
+    }
+    return value || "(kosong)";
+  }
   window.sendConfigBatch = function() {
     if (dirty.size === 0) return;
+    const names = { inTag: "Tag", inLongTag: "Long Tag", selUnit: "Unit", inLrv: "LRV", inUrv: "URV", inDamp: "Damping", selTF: "Transfer Function", inPollAddr: "Polling Address" };
+    const changes = Array.from(dirty).map(id => names[id] + ": " + showValue(id, baseline[id]) + " -> " + showValue(id, document.getElementById(id).value));
+    if (!confirm("KIRIM PERUBAHAN KE TRANSMITTER?\n\n" + changes.join("\n") + "\n\nPastikan controller mode MANUAL.")) return;
+    if (typeof saveBackup === "function") saveBackup(true);
     const queue = [];
     if (dirty.has("selUnit") && typeof writeUnit === "function") queue.push(writeUnit);
     if ((dirty.has("inLrv") || dirty.has("inUrv")) && typeof writeRange === "function") queue.push(writeRange);

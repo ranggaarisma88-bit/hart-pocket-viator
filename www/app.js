@@ -75,7 +75,7 @@ function toggleConnect() {
 }
 // HART half-duplex 1200 baud: hanya boleh satu request di jalur.
 // Request berikutnya dikirim setelah balasan diterima atau timeout.
-const HART_READ_CMDS = [0, 3, 13, 14, 15, 20, 48];
+const HART_READ_CMDS = [0, 3, 13, 14, 15, 16, 20, 48];
 let _txQueue = [], _txBusy = null;
 
 function frameCmd(frame) {
@@ -127,7 +127,7 @@ function finishTx(ok, respCode) {
     // 0 = sukses, 8/14 = sukses dengan peringatan, selain itu ditolak device
     const state = respCode === 0 ? 'ok' : (respCode === 8 || respCode === 14) ? 'warn' : 'err';
     job.btns.forEach(b => btnResult(b, state));
-    if (state !== 'ok') notify(respCode === 7 ? 'Device dalam mode Write Protect' : `${job.label}: response code ${respCode}`, state);
+    if (state !== 'ok') notify(`Cmd ${job.cmd}: ${hartErrorText(job.cmd, respCode)}`, state);
   }
   setTimeout(pumpTxQueue, 100);
 }
@@ -156,7 +156,9 @@ function readRange() { sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Rea
 function writeTag() {
   const tag = document.getElementById('inTag').value.trim();
   if (!tag) { log('Enter Tag Name (max 8 chars).'); return; }
-  const payload = [...window.HART.encodePackedAscii(tag, 6), ...window.HART.encodePackedAscii('FIELD CAL', 12), 24, 12, 126];
+  const cfg = window.deviceConfig || {};
+  if (!cfg.date) { log('Descriptor belum terbaca, tekan Refresh dulu.'); notify('Tekan Refresh dulu sebelum menulis Tag', 'warn'); return; }
+  const payload = [...window.HART.encodePackedAscii(tag, 6), ...window.HART.encodePackedAscii(cfg.descriptor, 12), ...cfg.date];
   sendHartFrame(window.HART.buildLongFrame(18, payload), `Cmd 18 Write Tag=${tag.toUpperCase()}`);
   setTimeout(() => sendHartFrame(window.HART.buildLongFrame(13), 'Cmd 13 Read Tag'), 600);
 }
@@ -195,7 +197,10 @@ function applyUpperSpan() {
   setTimeout(() => { readRange(); readLiveVars(); }, 700);
 }
 function setFixedMa(ma) {
-  if (isConnected && ma > 0) loopLockNow(ma);
+  if (isConnected && ma > 0) {
+    if (!_loop.locked && !confirm(`LOOP TEST ${ma} mA\nPastikan controller sudah mode MANUAL dan interlock aman. Lanjutkan?`)) return;
+    loopLockNow(ma);
+  }
   sendHartFrame(window.HART.buildLongFrame(40, window.HART.floatToBytes(ma)), ma === 0 ? 'Cmd 40 Release Loop' : `Cmd 40 Fixed ${ma}mA`);
 }
 function setCustomMa() {
