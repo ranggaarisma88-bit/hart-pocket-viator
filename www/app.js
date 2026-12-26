@@ -251,6 +251,9 @@ window.addEventListener('load', () => {
 
 
 window.resetAllDeviceUI = function() {
+  window._tag13Tried = false;
+  window._tag20Tried = false;
+  _pollTick = 0;
   window._ltagDone = false;
   window._hartSyncStep = 0;
   const dashIds = [
@@ -294,4 +297,13 @@ window.addEventListener('load', () => {
       if (window.resetAllDeviceUI) window.resetAllDeviceUI();
     }
   }).observe(st, { childList: true, characterData: true, subtree: true });
+})();
+
+(function _disconnectClickHook() {
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (btn && btn.textContent.trim().toLowerCase() === 'disconnect') {
+      setTimeout(() => { if (window.resetAllDeviceUI) window.resetAllDeviceUI(); }, 50);
+    }
+  }, true);
 })();
