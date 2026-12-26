@@ -177,3 +177,25 @@ window.addEventListener("load",()=>{["inLrv","inUrv","inDamp","inTag","inLongTag
   else bindEvents();
   setTimeout(bindEvents, 800);
 })();
+(function initGlobalHaptic() {
+  document.addEventListener("click", function(e) {
+    const btn = e.target.closest("button");
+    if (!btn || !navigator.vibrate) return;
+    const txt = (btn.textContent || "").trim().toLowerCase();
+    const fn = (btn.getAttribute("onclick") || "").toLowerCase();
+    if (txt.includes("disconnect") || txt.includes("discard")) {
+      navigator.vibrate(30);
+    } else if (
+      txt.includes("connect") ||
+      txt.includes("scan") ||
+      txt.startsWith("send") ||
+      fn.includes("connect") ||
+      fn.includes("scan") ||
+      fn.includes("sendconfigbatch")
+    ) {
+      navigator.vibrate([35, 45, 50]);
+    } else if (btn.classList.contains("btn-primary") || btn.classList.contains("btn-green") || btn.classList.contains("btn-warn") || btn.classList.contains("btn-danger")) {
+      navigator.vibrate(20);
+    }
+  }, true);
+})();

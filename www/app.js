@@ -24,7 +24,7 @@ function populateUnitSelect() {
   sel.innerHTML = '';
   Object.entries(window.HART_UNITS).forEach(([code, name]) => {
     const opt = document.createElement('option');
-    opt.value = code; opt.textContent = `${name} (Code ${code})`;
+    opt.value = code; opt.textContent = `${name}`;
     sel.appendChild(opt);
   });
 }
