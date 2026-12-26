@@ -183,6 +183,7 @@ function handleHartFrame(f) {
     document.getElementById('pvUnit').textContent = window.HART_UNITS[currentUnitCode] || `U#${currentUnitCode}`;
     if (window.forceSyncSelectUI && !document.getElementById('btnDiscardTrex')?.style.display.includes('inline')) { window.forceSyncSelectUI('selUnit', currentUnitCode); if (window.syncTrexBaseline) window.syncTrexBaseline(); }
     document.getElementById('maVal').textContent = `${ma.toFixed(3)} mA`;
+    if (typeof updateLoopBar === 'function') updateLoopBar(ma);
     document.getElementById('pctVal').textContent = `${(((ma - 4) / 16) * 100).toFixed(2)} %`;
     if (f.data.length >= 14) {
       const svU = window.HART_UNITS[f.data[9]] || '';
@@ -215,7 +216,7 @@ function handleHartFrame(f) {
     const uslEl = document.getElementById("uslRead");
     const spanEl = document.getElementById("minSpanRead");
     if (uslEl) uslEl.textContent = `${lsl.toFixed(2)} / ${usl.toFixed(2)} ${sUnit}`.trim();
-    if (spanEl) spanEl.textContent = `${minSpan.toFixed(2)} ${sUnit}`.trim();
+    if (spanEl) spanEl.textContent = (!isNaN(minSpan) && isFinite(minSpan) && minSpan >= 0) ? `${minSpan.toFixed(2)} ${sUnit}`.trim() : '---';
   }
 
 }
@@ -252,3 +253,9 @@ function smartRefresh() {
     if (typeof refreshBTDevices === 'function') refreshBTDevices();
   }
 }
+
+
+window.addEventListener('load', () => {
+  setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 250);
+  setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 900);
+});
