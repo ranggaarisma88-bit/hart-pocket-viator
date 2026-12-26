@@ -445,10 +445,16 @@ function loopLockNow(ma) {
   loopMarkButton(ma);
   loopRender();
 }
+// Hanya satu tombol release yang tampil: di banner saat terkunci, di tab CALIBRATE saat tidak
+function loopCalibRelease(show) {
+  const b = document.querySelector('#tab-calib button[onclick="setFixedMa(0)"]');
+  if (b) b.style.display = show ? '' : 'none';
+}
 function loopBannerShow(text, icon = SVG_LOCK) {
   const b = document.getElementById('loopBanner'), t = document.getElementById('loopBannerTxt');
   if (t) t.innerHTML = icon + text; // text hanya teks tetap dan angka
   if (b) b.style.display = 'flex';
+  loopCalibRelease(false);
 }
 function loopMarkButton(ma) {
   document.querySelectorAll('button[onclick^="setFixedMa("], button[onclick="setCustomMa()"]').forEach(b => b.classList.remove('loop-locked'));
@@ -472,6 +478,7 @@ function loopRelease() {
   _loop = { locked: false, ma: null, confirmed: null, unknown: false };
   const b = document.getElementById('loopBanner');
   if (b) b.style.display = 'none';
+  loopCalibRelease(true);
   loopMarkButton(null);
   ['maVal', 'pctVal'].forEach(id => { const e = document.getElementById(id); if (e) e.textContent = e.textContent; }); // membuang ikon SVG
 }
