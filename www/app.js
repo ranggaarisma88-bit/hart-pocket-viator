@@ -259,3 +259,48 @@ window.addEventListener('load', () => {
   setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 250);
   setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 900);
 });
+
+
+window.resetAllDeviceUI = function() {
+  const dashIds = [
+    'pvVal', 'pvUnit', 'maVal', 'pctVal', 'lrvRead', 'urvRead',
+    'svVal', 'tvVal', 'qvVal', 'dampRead', 'uslRead', 'minSpanRead', 'tfRead'
+  ];
+  dashIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '---';
+  });
+  const mfrEl = document.getElementById('devMfr');
+  if (mfrEl) mfrEl.textContent = 'No Device';
+  const tagEl = document.getElementById('devTag');
+  if (tagEl) tagEl.textContent = 'TAG: ---';
+  const ltagEl = document.getElementById('longTagRead');
+  if (ltagEl) ltagEl.textContent = '';
+
+  const inputIds = ['inTag', 'inLongTag', 'inLrv', 'inUrv', 'inDamp', 'inPollAddr'];
+  inputIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+
+  if (typeof updateLoopBar === 'function') updateLoopBar(4);
+  if (typeof clearTrendChart === 'function') clearTrendChart();
+  if (typeof trendData !== 'undefined') trendData.length = 0;
+  if (window.discardConfigChanges) window.discardConfigChanges();
+  if (window.syncTrexBaseline) window.syncTrexBaseline();
+};
+
+window.addEventListener('load', () => {
+  setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 250);
+  setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 900);
+});
+
+(function _watchDisconnectObserver() {
+  const st = document.getElementById('btStatus');
+  if (!st) return;
+  new MutationObserver(() => {
+    if (st.textContent.toUpperCase().includes('DISCONNECTED')) {
+      if (window.resetAllDeviceUI) window.resetAllDeviceUI();
+    }
+  }).observe(st, { childList: true, characterData: true, subtree: true });
+})();
