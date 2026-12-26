@@ -78,7 +78,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.addEventListener("load",()=>{["inLrv","inUrv","inDamp","inTag","inLongTag","inPollAddr","inCustomMa","inMeasMa"].forEach(id=>{const e=document.getElementById(id);if(e)e.value="";});});
 
 (function initTrexConfigMode() {
-  const cfgIds = ["inTag", "inLongTag", "selUnit", "inLrv", "inUrv", "inDamp", "selTF"];
+  const cfgIds = ["inTag", "inLongTag", "selUnit", "inLrv", "inUrv", "inDamp", "selTF", "inPollAddr"];
   const baseline = {};
   const dirty = new Set();
   function getVisualEl(id) {
@@ -152,6 +152,7 @@ window.addEventListener("load",()=>{["inLrv","inUrv","inDamp","inTag","inLongTag
     if (dirty.has("selTF") && typeof writeTransferFunc === "function") queue.push(writeTransferFunc);
     if (dirty.has("inTag") && typeof writeTag === "function") queue.push(writeTag);
     if (dirty.has("inLongTag") && typeof writeHart7LongTag === "function") queue.push(writeHart7LongTag);
+    if (dirty.has("inPollAddr") && typeof writePollingAddress === "function") queue.push(writePollingAddress);
     dirty.clear();
     cfgIds.forEach(id => { const el = document.getElementById(id); if (el) baseline[id] = el.value; });
     updateTrexUI();

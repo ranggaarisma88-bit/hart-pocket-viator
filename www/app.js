@@ -72,7 +72,14 @@ function sendHartFrame(frameBytes, label) {
   log(`TX (${label}): ${toHex(frameBytes)}`);
   bt.write(frameBytes.buffer, () => {}, err => log('TX Error: ' + err));
 }
-function scanHartDevice() { sendHartFrame(window.HART.buildShortFrame(0), 'Cmd 0 Identity'); setTimeout(readRange, 550); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(13), 'Cmd 13 Read Tag'), 1100); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(20), 'Cmd 20 Read Long Tag'), 1600); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(14), 'Cmd 14 Read Sensor Limits'), 2100); }
+function scanHartDevice() {
+  sendHartFrame(window.HART.buildShortFrame(0), 'Cmd 0 Read Unique ID');
+  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Read Range/Damp'), 700);
+  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(14), 'Cmd 14 Read Sensor Limits'), 1450);
+  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(13), 'Cmd 13 Read Tag/Desc'), 2200);
+  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(20), 'Cmd 20 Read Long Tag'), 2950);
+  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(3), 'Cmd 3 Read Dynamic Vars'), 3700);
+}
 function readLiveVars() { sendHartFrame(window.HART.buildLongFrame(3), 'Cmd 3 Live PV/mA'); }
 function readRange() { sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Read Range/Damp'); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(14), 'Cmd 14 Read Sensor Limits'), 550); }
 function writeTag() {
@@ -178,20 +185,8 @@ function handleHartFrame(f) {
     document.getElementById('inLrv').value = lrv;
     document.getElementById('inUrv').value = urv;
     document.getElementById('inDamp').value = damp;
-    const selUnit = document.getElementById('selUnit');
-    if (selUnit) {
-      selUnit.value = String(currentUnitCode);
-      selUnit.dispatchEvent(new Event('change'));
-      const cddBtn = selUnit.nextElementSibling && selUnit.nextElementSibling.querySelector('.cdd-btn');
-      if (cddBtn && selUnit.selectedOptions && selUnit.selectedOptions[0]) {
-        cddBtn.textContent = selUnit.selectedOptions[0].textContent;
-      }
-    }
-    const selTF = document.getElementById('selTF');
-    if (selTF && (tf === 0 || tf === 1)) {
-      selTF.value = String(tf);
-      selTF.dispatchEvent(new Event('change'));
-    }
+    if (window.forceSyncSelectUI) window.forceSyncSelectUI('selUnit', currentUnitCode);
+    if (window.forceSyncSelectUI && (tf === 0 || tf === 1)) window.forceSyncSelectUI('selTF', tf);
     if (window.syncTrexBaseline) window.syncTrexBaseline();
   }
 
@@ -215,3 +210,17 @@ function writeTransferFunc() {
   sendHartFrame(window.HART.buildLongFrame(47, [c]), 'Cmd 47 TransferFunc=' + c);
   setTimeout(readRange, 600);
 }
+
+
+window.forceSyncSelectUI = function(id, val) {
+  const sel = document.getElementById(id);
+  if (!sel) return;
+  sel.value = String(val);
+  sel.dispatchEvent(new Event('change'));
+  const wrap = sel.nextElementSibling;
+  if (wrap && wrap.classList.contains('cdd-wrap')) {
+    const btn = wrap.querySelector('.cdd-btn');
+    const opt = Array.from(sel.options).find(o => o.value === String(val));
+    if (btn && opt) btn.textContent = opt.textContent;
+  }
+};
