@@ -72,13 +72,22 @@ function sendHartFrame(frameBytes, label) {
   log(`TX (${label}): ${toHex(frameBytes)}`);
   bt.write(frameBytes.buffer, () => {}, err => log('TX Error: ' + err));
 }
+let _lastScanTs = 0;
 function scanHartDevice() {
+  const now = Date.now();
+  if (now - _lastScanTs < 3500) return;
+  _lastScanTs = now;
   sendHartFrame(window.HART.buildShortFrame(0), 'Cmd 0 Read Unique ID');
-  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Read Range/Damp'), 700);
-  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(14), 'Cmd 14 Read Sensor Limits'), 1450);
-  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(13), 'Cmd 13 Read Tag/Desc'), 2200);
-  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(20), 'Cmd 20 Read Long Tag'), 2950);
-  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(3), 'Cmd 3 Read Dynamic Vars'), 3700);
+  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Read Range/Damp'), 750);
+  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(14), 'Cmd 14 Read Sensor Limits'), 1550);
+  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(13), 'Cmd 13 Read Tag/Desc'), 2350);
+  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(20), 'Cmd 20 Read Long Tag'), 3150);
+  setTimeout(() => {
+    const lrvEl = document.getElementById('lrvRead');
+    if (lrvEl && lrvEl.textContent.trim() === '---') {
+      sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Retry Range/Damp');
+    }
+  }, 3950);
 }
 function readLiveVars() { sendHartFrame(window.HART.buildLongFrame(3), 'Cmd 3 Live PV/mA'); }
 function readRange() { sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Read Range/Damp'); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(14), 'Cmd 14 Read Sensor Limits'), 550); }
@@ -170,6 +179,7 @@ function handleHartFrame(f) {
     const pv = window.HART.bytesToFloat(f.data[5], f.data[6], f.data[7], f.data[8]);
     document.getElementById('pvVal').textContent = pv.toFixed(3);
     document.getElementById('pvUnit').textContent = window.HART_UNITS[currentUnitCode] || `U#${currentUnitCode}`;
+    if (window.forceSyncSelectUI && !document.getElementById('btnDiscardTrex')?.style.display.includes('inline')) { window.forceSyncSelectUI('selUnit', currentUnitCode); if (window.syncTrexBaseline) window.syncTrexBaseline(); }
     document.getElementById('maVal').textContent = `${ma.toFixed(3)} mA`;
     document.getElementById('pctVal').textContent = `${(((ma - 4) / 16) * 100).toFixed(2)} %`;
     if (f.data.length >= 14) {
