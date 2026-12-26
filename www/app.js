@@ -154,8 +154,15 @@ function handleHartFrame(f) {
     setTimeout(readLiveVars, 1050);
   }
   if (f.cmd === 13 && f.data.length >= 6) {
-    const tag = window.HART.decodePackedAscii(f.data.slice(0, 6)) || 'UNTAGGED';
-    document.getElementById('devTag').textContent = `TAG: ${tag}`;
+    const tag8 = window.HART.unpackAscii(f.data.slice(0, 6)).trim().slice(0, 8);
+    const inTag = document.getElementById("inTag");
+    if (inTag) {
+      inTag.value = tag8;
+      if (window.syncTrexBaseline) window.syncTrexBaseline();
+    }
+    const hdrTag = document.getElementById("devTag") || document.getElementById("tagRead");
+    if (hdrTag) hdrTag.textContent = tag8 || "---";
+  }`;
     const inTag = document.getElementById('inTag');
     if (inTag && !inTag.value) inTag.value = tag === 'UNTAGGED' ? '' : tag;
   }
