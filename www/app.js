@@ -22,11 +22,16 @@ function populateUnitSelect() {
   const sel = document.getElementById('selUnit');
   if (!sel) return;
   sel.innerHTML = '';
-  Object.entries(window.HART_UNITS).forEach(([code, name]) => {
-    const opt = document.createElement('option');
-    opt.value = code; opt.textContent = `${name}`;
-    sel.appendChild(opt);
-  });
+  // Daftar pilihan hanya unit yang umum; unit lain ditambahkan saat dipakai device
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 237, 145, 238, 239, 32, 33, 34, 35,
+   44, 45, 47, 48, 49, 57, 40, 41, 43, 46, 16, 17, 138, 19, 131, 24, 75, 78, 92].forEach(ensureUnitOption);
+}
+function ensureUnitOption(code) {
+  const sel = document.getElementById('selUnit');
+  if (!sel || Array.from(sel.options || []).some(o => o.value === String(code))) return;
+  const opt = document.createElement('option');
+  opt.value = String(code); opt.textContent = window.HART_UNITS[code] || `U#${code}`;
+  sel.appendChild(opt);
 }
 function refreshBtDevices(btn) {
   const bt = getBt();
@@ -301,6 +306,7 @@ function writeTransferFunc() {
 window.forceSyncSelectUI = function(id, val) {
   const sel = document.getElementById(id);
   if (!sel) return;
+  if (id === 'selUnit') ensureUnitOption(val);
   sel.value = String(val);
   sel.dispatchEvent(new Event('change'));
   const wrap = sel.nextElementSibling;

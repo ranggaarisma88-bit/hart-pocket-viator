@@ -147,6 +147,7 @@ window.addEventListener("load",()=>{["inLrv","inUrv","inDamp","inTag","inLongTag
   window.setTrexValue = function(id, value) {
     const el = document.getElementById(id);
     if (!el) return;
+    if (id === "selUnit" && typeof ensureUnitOption === "function") ensureUnitOption(value);
     el.value = String(value);
     if (el.tagName === "SELECT") el.dispatchEvent(new Event("change"));
     if (el.value !== baseline[id]) dirty.add(id); else dirty.delete(id);
