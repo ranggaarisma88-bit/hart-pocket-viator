@@ -75,6 +75,18 @@
     </div>
   </div>
   <div id="tab-config" class="tab-pane" style="display:none">
+    <div class="card" id="trexSendBar" style="border:1px solid rgba(245,158,11,0.35);background:rgba(245,158,11,0.08)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#fbbf24;letter-spacing:.5px">AMS TREX / 475 MODE</div>
+          <div id="trexPendingInfo" style="font-size:11px;color:#94a3b8">Edit parameter lalu tekan SEND</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button id="btnDiscardTrex" class="btn-outline" style="padding:8px 10px;font-size:11px;display:none" onclick="discardConfigChanges()">Discard</button>
+          <button id="btnSendTrex" class="btn-outline" style="padding:8px 14px;font-size:12px;font-weight:700;min-width:95px" onclick="sendConfigBatch()">SEND</button>
+        </div>
+      </div>
+    </div>
     <div class="card">
       <div class="ctitle"><span>1. Tag &amp; Engineering Unit</span></div>
       <div class="row" style="margin-bottom:8px"><input type="text" id="inTag" maxlength="8" placeholder="Short Tag (8 chars)" /><button class="btn-primary" style="min-width:102px" onclick="writeTag()">Write Tag</button></div>

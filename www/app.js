@@ -179,7 +179,16 @@ function handleHartFrame(f) {
     document.getElementById('inUrv').value = urv;
     document.getElementById('inDamp').value = damp;
     const selUnit = document.getElementById('selUnit');
-    if (selUnit) selUnit.value = String(currentUnitCode);
+    if (selUnit) {
+      selUnit.value = String(currentUnitCode);
+      selUnit.dispatchEvent(new Event('change'));
+    }
+    const selTF = document.getElementById('selTF');
+    if (selTF && (tf === 0 || tf === 1)) {
+      selTF.value = String(tf);
+      selTF.dispatchEvent(new Event('change'));
+    }
+    if (window.syncTrexBaseline) window.syncTrexBaseline();
   }
 
   if (f.cmd === 14 && f.data.length >= 16) {

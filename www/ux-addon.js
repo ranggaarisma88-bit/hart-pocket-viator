@@ -76,3 +76,104 @@ document.addEventListener("click",()=>document.querySelectorAll(".cdd-wrap.open"
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initCustomDropdowns);else initCustomDropdowns();
 
 window.addEventListener("load",()=>{["inLrv","inUrv","inDamp","inTag","inLongTag","inPollAddr","inCustomMa","inMeasMa"].forEach(id=>{const e=document.getElementById(id);if(e)e.value="";});});
+
+(function initTrexConfigMode() {
+  const cfgIds = ["inTag", "inLongTag", "selUnit", "inLrv", "inUrv", "inDamp", "selTF"];
+  const baseline = {};
+  const dirty = new Set();
+  function getVisualEl(id) {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    if (el.tagName === "SELECT" && el.nextElementSibling && el.nextElementSibling.classList.contains("cdd-wrap")) {
+      return el.nextElementSibling.querySelector(".cdd-btn") || el;
+    }
+    return el;
+  }
+  function updateTrexUI() {
+    const btnSend = document.getElementById("btnSendTrex");
+    const btnDisc = document.getElementById("btnDiscardTrex");
+    const info = document.getElementById("trexPendingInfo");
+    if (!btnSend || !info) return;
+    cfgIds.forEach(id => {
+      const vEl = getVisualEl(id);
+      if (!vEl) return;
+      if (dirty.has(id)) {
+        vEl.style.borderColor = "#f59e0b";
+        vEl.style.boxShadow = "0 0 0 1px rgba(245,158,11,0.55)";
+        vEl.style.backgroundColor = "rgba(245,158,11,0.12)";
+      } else {
+        vEl.style.borderColor = "";
+        vEl.style.boxShadow = "";
+        vEl.style.backgroundColor = "";
+      }
+    });
+    if (dirty.size > 0) {
+      btnSend.style.background = "#f59e0b";
+      btnSend.style.color = "#0f172a";
+      btnSend.style.borderColor = "#fbbf24";
+      btnSend.textContent = "SEND (" + dirty.size + ")";
+      if (btnDisc) btnDisc.style.display = "inline-block";
+      info.textContent = dirty.size + " parameter diubah (kuning) — siap dikirim";
+      info.style.color = "#fbbf24";
+    } else {
+      btnSend.style.background = "";
+      btnSend.style.color = "";
+      btnSend.style.borderColor = "";
+      btnSend.textContent = "SEND";
+      if (btnDisc) btnDisc.style.display = "none";
+      info.textContent = "Semua parameter sinkron dengan transmitter";
+      info.style.color = "#94a3b8";
+    }
+  }
+  window.syncTrexBaseline = function() {
+    cfgIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !dirty.has(id)) baseline[id] = el.value;
+    });
+    updateTrexUI();
+  };
+  window.discardConfigChanges = function() {
+    cfgIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && dirty.has(id) && baseline[id] !== undefined) {
+        el.value = baseline[id];
+        if (el.tagName === "SELECT") el.dispatchEvent(new Event("change"));
+      }
+    });
+    dirty.clear();
+    updateTrexUI();
+  };
+  window.sendConfigBatch = function() {
+    if (dirty.size === 0) return;
+    const queue = [];
+    if (dirty.has("selUnit") && typeof writeUnit === "function") queue.push(writeUnit);
+    if ((dirty.has("inLrv") || dirty.has("inUrv")) && typeof writeRange === "function") queue.push(writeRange);
+    if (dirty.has("inDamp") && typeof writeDamping === "function") queue.push(writeDamping);
+    if (dirty.has("selTF") && typeof writeTransferFunc === "function") queue.push(writeTransferFunc);
+    if (dirty.has("inTag") && typeof writeTag === "function") queue.push(writeTag);
+    if (dirty.has("inLongTag") && typeof writeHart7LongTag === "function") queue.push(writeHart7LongTag);
+    dirty.clear();
+    cfgIds.forEach(id => { const el = document.getElementById(id); if (el) baseline[id] = el.value; });
+    updateTrexUI();
+    queue.forEach((fn, idx) => setTimeout(() => fn(), idx * 750));
+  };
+  function bindEvents() {
+    cfgIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el || el.dataset.trexBound) return;
+      el.dataset.trexBound = "1";
+      baseline[id] = el.value;
+      const handler = (e) => {
+        if (!e.isTrusted) return;
+        if (el.value !== baseline[id]) dirty.add(id);
+        else dirty.delete(id);
+        updateTrexUI();
+      };
+      el.addEventListener("input", handler);
+      el.addEventListener("change", handler);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bindEvents);
+  else bindEvents();
+  setTimeout(bindEvents, 800);
+})();
