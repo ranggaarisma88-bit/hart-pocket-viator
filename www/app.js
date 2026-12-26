@@ -162,10 +162,8 @@ function handleHartFrame(f) {
     }
     const hdrTag = document.getElementById("devTag") || document.getElementById("tagRead");
     if (hdrTag) hdrTag.textContent = tag8 || "---";
-  }`;
-    const inTag = document.getElementById('inTag');
-    if (inTag && !inTag.value) inTag.value = tag === 'UNTAGGED' ? '' : tag;
   }
+
   if (f.cmd === 3 && f.data.length >= 9) {
     const ma = window.HART.bytesToFloat(f.data[0], f.data[1], f.data[2], f.data[3]);
     currentUnitCode = f.data[4];
