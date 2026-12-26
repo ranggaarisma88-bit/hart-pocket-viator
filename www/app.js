@@ -45,6 +45,7 @@ function refreshBtDevices() {
 }
 function setConnState(state) {
   isConnected = state;
+  if (!state) clearTxQueue();
   const badge = document.getElementById('connBadge'), btn = document.getElementById('btnConnect');
   badge.textContent = state ? 'CONNECTED' : 'DISCONNECTED';
   badge.className = state ? 'badge connected' : 'badge';
@@ -62,15 +63,65 @@ function toggleConnect() {
   log(`Connecting to ${addr}...`);
   bt.connect(addr, () => {
     setConnState(true); log('Connected to Viator!');
-    bt.subscribeRawData(raw => window.HART.parseFrames(new Uint8Array(raw)).forEach(handleHartFrame), err => log('RX Error: ' + err));
-    setTimeout(() => { scanHartDevice(); setTimeout(readRange, 550); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(13), "Cmd 13 Read Tag"), 1100); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(20), "Cmd 20 Read Long Tag"), 1600); }, 450);
+    bt.subscribeRawData(raw => window.HART.parseFrames(new Uint8Array(raw)).forEach(onHartFrame), err => log('RX Error: ' + err));
+    window.HART.longAddr = null;
+    setTimeout(scanHartDevice, 450); // Cmd 13/15/14/3 menyusul setelah balasan Cmd 0
   }, err => { setConnState(false); log('Connect failed: ' + JSON.stringify(err)); });
 }
+// HART half-duplex 1200 baud: hanya boleh satu request di jalur.
+// Request berikutnya dikirim setelah balasan diterima atau timeout.
+const HART_READ_CMDS = [0, 3, 13, 14, 15, 20, 48];
+let _txQueue = [], _txBusy = null;
+
+function frameCmd(frame) {
+  let i = 0;
+  while (frame[i] === 0xFF) i++;
+  return frame[i + ((frame[i] & 0x80) ? 6 : 2)];
+}
 function sendHartFrame(frameBytes, label) {
-  const bt = getBt();
-  if (!bt || !isConnected) { log('Not connected to Viator.'); return; }
-  log(`TX (${label}): ${toHex(frameBytes)}`);
-  bt.write(frameBytes.buffer, () => {}, err => log('TX Error: ' + err));
+  if (!getBt() || !isConnected) { log('Not connected to Viator.'); return; }
+  const key = toHex(frameBytes), cmd = frameCmd(frameBytes);
+  _txQueue = _txQueue.filter(j => j.key !== key); // buang duplikat yang masih antre
+  const isRead = HART_READ_CMDS.includes(cmd);
+  const retries = (isRead && !String(label).startsWith('Scan Addr')) ? 2 : 0;
+  _txQueue.push({ frame: frameBytes, key, cmd, label, retries, timeout: isRead ? 1500 : 3000 });
+  pumpTxQueue();
+}
+function pumpTxQueue() {
+  if (_txBusy || !_txQueue.length || !isConnected) return;
+  const job = _txQueue.shift();
+  if (window._foundDevice && String(job.label).startsWith('Scan Addr')) { pumpTxQueue(); return; }
+  // Frame yang dibuat sebelum alamat unik diketahui disusun ulang sebagai long frame
+  const f = job.frame;
+  if (job.cmd !== 0 && f[5] === 0x02 && window.HART.longAddr) {
+    job.frame = window.HART.buildLongFrame(job.cmd, Array.from(f.slice(9, 9 + f[8])));
+  }
+  _txBusy = job;
+  log(`TX (${job.label}): ${toHex(job.frame)}`);
+  job.timer = setTimeout(() => finishTx(false), job.timeout);
+  getBt().write(job.frame.buffer, () => {}, err => { log('TX Error: ' + err); finishTx(false); });
+}
+function finishTx(ok) {
+  const job = _txBusy;
+  if (!job) return;
+  clearTimeout(job.timer);
+  _txBusy = null;
+  if (!ok) {
+    window.HART.rxBuffer.length = 0; // buang sisa frame rusak
+    if (job.retries > 0) { job.retries--; _txQueue.unshift(job); }
+    else log(`Tidak ada balasan: ${job.label}`);
+  }
+  setTimeout(pumpTxQueue, 100);
+}
+function clearTxQueue() {
+  if (_txBusy) clearTimeout(_txBusy.timer);
+  _txBusy = null; _txQueue = [];
+  window.HART.rxBuffer.length = 0;
+}
+function onHartFrame(f) {
+  if ((f.delim & 0x07) !== 0x06) return; // hanya balasan dari device (abaikan echo)
+  try { handleHartFrame(f); } catch (e) { log('RX Error Cmd ' + f.cmd + ': ' + e.message); }
+  if (_txBusy && f.cmd === _txBusy.cmd) finishTx(f.respCode !== 32); // 32 = device busy
 }
 let _lastScanTs = 0;
 function scanHartDevice() {
@@ -154,7 +205,7 @@ function handleHartFrame(f) {
     setTimeout(readLiveVars, 1050);
   }
   if (f.cmd === 13 && f.data.length >= 6) {
-    const tag8 = window.HART.unpackAscii(f.data.slice(0, 6)).trim().slice(0, 8);
+    const tag8 = window.HART.decodePackedAscii(f.data.slice(0, 6)).trim().slice(0, 8);
     const inTag = document.getElementById("inTag");
     if (inTag) {
       inTag.value = tag8;
@@ -197,15 +248,17 @@ function handleHartFrame(f) {
     if (window.syncTrexBaseline) window.syncTrexBaseline();
   }
 
+  // Cmd 14: [0-2] serial sensor, [3] unit, [4-7] USL, [8-11] LSL, [12-15] min span
   if (f.cmd === 14 && f.data.length >= 16) {
-    const sUnit = window.HART_UNITS[f.data[3]] || "";
-    const usl = window.HART.bytesToFloat([f.data[4], f.data[5], f.data[6], f.data[7]]);
-    const lsl = window.HART.bytesToFloat([f.data[8], f.data[9], f.data[10], f.data[11]]);
-    const minSpan = window.HART.bytesToFloat([f.data[12], f.data[13], f.data[14], f.data[15]]);
-    const uslEl = document.getElementById("uslRead");
-    const spanEl = document.getElementById("minSpanRead");
-    if (uslEl) uslEl.textContent = `${lsl.toFixed(2)} / ${usl.toFixed(2)} ${sUnit}`.trim();
-    if (spanEl) spanEl.textContent = (!isNaN(minSpan) && isFinite(minSpan) && minSpan >= 0) ? `${minSpan.toFixed(2)} ${sUnit}`.trim() : '---';
+    const d = f.data;
+    const flt = i => window.HART.bytesToFloat(d[i], d[i + 1], d[i + 2], d[i + 3]);
+    const fmt = v => Number.isFinite(v) ? v.toFixed(2) : '---';
+    const sUnit = window.HART_UNITS[d[3]] || `U#${d[3]}`;
+    const usl = flt(4), lsl = flt(8), minSpan = flt(12);
+    const uslEl = document.getElementById('uslRead');
+    const spanEl = document.getElementById('minSpanRead');
+    if (uslEl) uslEl.textContent = `${fmt(lsl)} / ${fmt(usl)} ${sUnit}`;
+    if (spanEl) spanEl.textContent = `${fmt(minSpan)} ${sUnit}`;
   }
 
 }

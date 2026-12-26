@@ -225,7 +225,7 @@ function scanMultiDrop() {
   }, 350);
 }
 
-(function(){const orig=window.handleHartFrame;window.handleHartFrame=function(f){if(orig)orig(f);if(f.cmd===0&&f.respCode===0){window._foundDevice=true;setTimeout(readSensorLimits,1750);}if(f.cmd===14&&f.data.length>=16&&f.respCode===0){const u=window.HART_UNITS[f.data[3]]||"";const usl=window.HART.bytesToFloat(f.data[4],f.data[5],f.data[6],f.data[7]);const lsl=window.HART.bytesToFloat(f.data[8],f.data[9],f.data[10],f.data[11]);const ms=window.HART.bytesToFloat(f.data[12],f.data[13],f.data[14],f.data[15]);const el1=document.getElementById("uslRead"),el2=document.getElementById("minSpanRead");if(el1)el1.textContent=lsl.toFixed(1)+".."+usl.toFixed(1)+" "+u;if(el2)el2.textContent=ms.toFixed(2)+" "+u;}};})();
+(function(){const orig=window.handleHartFrame;window.handleHartFrame=function(f){if(orig)orig(f);if(f.cmd===0&&f.respCode===0)window._foundDevice=true;};})();
 
 function writePollingAddress() {
   const addr = parseInt(document.getElementById('inPollAddr').value, 10);
