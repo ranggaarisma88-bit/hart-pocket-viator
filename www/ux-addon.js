@@ -156,7 +156,7 @@ window.addEventListener("load",()=>{["inLrv","inUrv","inDamp","inTag","inLongTag
     dirty.clear();
     cfgIds.forEach(id => { const el = document.getElementById(id); if (el) baseline[id] = el.value; });
     updateTrexUI();
-    queue.forEach((fn, idx) => setTimeout(() => fn(), idx * 750));
+    queue.forEach(fn => fn()); // antrean TX di app.js yang mengurutkan
   };
   function bindEvents() {
     cfgIds.forEach(id => {

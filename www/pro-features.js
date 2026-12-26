@@ -217,8 +217,14 @@ function scanMultiDrop() {
   if (!isConnected) { showToast('Connect Viator first', 'warn'); return; }
   window._foundDevice = false; showToast('Scanning Digital Loop Addresses 0..15...', 'info');
   let addr = 0;
+  const btn = window._activeBtn;
+  btnWait(btn);
   const tmr = setInterval(() => {
-    if (addr > 15 || window._foundDevice) { clearInterval(tmr); return; }
+    if (window._foundDevice || !isConnected) { clearInterval(tmr); btnResult(btn, window._foundDevice ? 'ok' : undefined); return; }
+    if (addr > 15) {
+      if (!_txBusy && !_txQueue.length) { clearInterval(tmr); btnResult(btn, 'err'); showToast('Tidak ada device di alamat 0..15', 'err'); }
+      return;
+    }
     const f = new Uint8Array([0xFF,0xFF,0xFF,0xFF,0xFF, 0x02, addr & 0x0F, 0x00, 0x00, 0x02 ^ (addr & 0x0F)]);
     sendHartFrame(f, 'Scan Addr ' + addr);
     addr++;

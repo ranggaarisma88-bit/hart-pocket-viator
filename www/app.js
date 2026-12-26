@@ -61,12 +61,14 @@ function toggleConnect() {
   const addr = document.getElementById('btSelect').value;
   if (!addr) { log('Select MACTekViator0894 first.'); return; }
   log(`Connecting to ${addr}...`);
+  btnWait(document.getElementById('btnConnect'));
   bt.connect(addr, () => {
     setConnState(true); log('Connected to Viator!');
+    btnResult(document.getElementById('btnConnect'), 'ok');
     bt.subscribeRawData(raw => window.HART.parseFrames(new Uint8Array(raw)).forEach(onHartFrame), err => log('RX Error: ' + err));
     window.HART.longAddr = null;
     setTimeout(scanHartDevice, 450); // Cmd 13/15/14/3 menyusul setelah balasan Cmd 0
-  }, err => { setConnState(false); log('Connect failed: ' + JSON.stringify(err)); });
+  }, err => { setConnState(false); btnResult(document.getElementById('btnConnect'), 'err'); log('Connect failed: ' + JSON.stringify(err)); });
 }
 // HART half-duplex 1200 baud: hanya boleh satu request di jalur.
 // Request berikutnya dikirim setelah balasan diterima atau timeout.
@@ -79,12 +81,15 @@ function frameCmd(frame) {
   return frame[i + ((frame[i] & 0x80) ? 6 : 2)];
 }
 function sendHartFrame(frameBytes, label) {
-  if (!getBt() || !isConnected) { log('Not connected to Viator.'); return; }
+  const btn = window._activeBtn;
+  if (!getBt() || !isConnected) { log('Not connected to Viator.'); btnResult(btn, 'err'); notify('Belum terhubung ke Viator', 'err'); return; }
   const key = toHex(frameBytes), cmd = frameCmd(frameBytes);
-  _txQueue = _txQueue.filter(j => j.key !== key); // buang duplikat yang masih antre
+  const btns = [];
+  _txQueue = _txQueue.filter(j => { if (j.key !== key) return true; btns.push(...j.btns); return false; }); // buang duplikat yang masih antre
+  if (btn) { btnWait(btn); btns.push(btn); }
   const isRead = HART_READ_CMDS.includes(cmd);
   const retries = (isRead && !String(label).startsWith('Scan Addr')) ? 2 : 0;
-  _txQueue.push({ frame: frameBytes, key, cmd, label, retries, timeout: isRead ? 1500 : 3000 });
+  _txQueue.push({ btns, frame: frameBytes, key, cmd, label, retries, timeout: isRead ? 1500 : 3000 });
   pumpTxQueue();
 }
 function pumpTxQueue() {
@@ -101,7 +106,7 @@ function pumpTxQueue() {
   job.timer = setTimeout(() => finishTx(false), job.timeout);
   getBt().write(job.frame.buffer, () => {}, err => { log('TX Error: ' + err); finishTx(false); });
 }
-function finishTx(ok) {
+function finishTx(ok, respCode) {
   const job = _txBusy;
   if (!job) return;
   clearTimeout(job.timer);
@@ -109,11 +114,21 @@ function finishTx(ok) {
   if (!ok) {
     window.HART.rxBuffer.length = 0; // buang sisa frame rusak
     if (job.retries > 0) { job.retries--; _txQueue.unshift(job); }
-    else log(`Tidak ada balasan: ${job.label}`);
+    else {
+      log(`Tidak ada balasan: ${job.label}`);
+      job.btns.forEach(b => btnResult(b, 'err'));
+      if (job.btns.length) notify(`Tidak ada balasan: ${job.label}`, 'err');
+    }
+  } else if (job.btns.length) {
+    // 0 = sukses, 8/14 = sukses dengan peringatan, selain itu ditolak device
+    const state = respCode === 0 ? 'ok' : (respCode === 8 || respCode === 14) ? 'warn' : 'err';
+    job.btns.forEach(b => btnResult(b, state));
+    if (state !== 'ok') notify(respCode === 7 ? 'Device dalam mode Write Protect' : `${job.label}: response code ${respCode}`, state);
   }
   setTimeout(pumpTxQueue, 100);
 }
 function clearTxQueue() {
+  [..._txQueue, _txBusy].forEach(j => j && j.btns.forEach(b => btnResult(b)));
   if (_txBusy) clearTimeout(_txBusy.timer);
   _txBusy = null; _txQueue = [];
   window.HART.rxBuffer.length = 0;
@@ -121,7 +136,7 @@ function clearTxQueue() {
 function onHartFrame(f) {
   if ((f.delim & 0x07) !== 0x06) return; // hanya balasan dari device (abaikan echo)
   try { handleHartFrame(f); } catch (e) { log('RX Error Cmd ' + f.cmd + ': ' + e.message); }
-  if (_txBusy && f.cmd === _txBusy.cmd) finishTx(f.respCode !== 32); // 32 = device busy
+  if (_txBusy && f.cmd === _txBusy.cmd) finishTx(f.respCode !== 32, f.respCode); // 32 = device busy
 }
 let _lastScanTs = 0;
 function scanHartDevice() {
@@ -266,7 +281,7 @@ document.addEventListener('deviceready', () => { populateUnitSelect(); refreshBt
 window.addEventListener('load', () => { populateUnitSelect(); setTimeout(refreshBtDevices, 800); });
 
 function writeTransferFunc() {
-  const c = parseInt(document.getElementById('selTf').value, 10);
+  const c = parseInt(document.getElementById('selTF').value, 10);
   sendHartFrame(window.HART.buildLongFrame(47, [c]), 'Cmd 47 TransferFunc=' + c);
   setTimeout(readRange, 600);
 }
@@ -358,5 +373,52 @@ window.addEventListener('load', () => {
     if (btn && btn.textContent.trim().toLowerCase() === 'disconnect') {
       setTimeout(() => { if (window.resetAllDeviceUI) window.resetAllDeviceUI(); }, 50);
     }
+  }, true);
+})();
+
+// ===== Feedback tombol: tekan = nyala biru, kuning = menunggu, hijau = sukses, merah = gagal =====
+function notify(msg, type) { if (typeof showToast === 'function') showToast(msg, type); }
+function btnWait(btn) {
+  if (!btn) return;
+  clearTimeout(btn._fbTmr);
+  btn._fbCount = (btn._fbCount || 0) + 1;
+  btn._fbWorst = btn._fbWorst || 'ok';
+  btn.classList.remove('fb-ok', 'fb-warn', 'fb-err');
+  btn.classList.add('fb-wait');
+}
+// state kosong = batalkan tanpa warna
+function btnResult(btn, state) {
+  if (!btn) return;
+  const rank = { ok: 0, warn: 1, err: 2 };
+  if (state && rank[state] > rank[btn._fbWorst || 'ok']) btn._fbWorst = state;
+  if (state && btn._fbCount > 1) { btn._fbCount--; return; } // tunggu command lain dari tombol ini
+  const final = state ? (btn._fbWorst || state) : '';
+  btn._fbCount = 0; btn._fbWorst = 'ok';
+  clearTimeout(btn._fbTmr);
+  btn.classList.remove('fb-wait', 'fb-ok', 'fb-warn', 'fb-err');
+  if (!final) return;
+  btn.classList.add('fb-' + final);
+  btn._fbTmr = setTimeout(() => btn.classList.remove('fb-' + final), 1800);
+}
+(function initButtonFeedback() {
+  if (!document.head) return;
+  const css = document.createElement('style');
+  css.textContent = `
+    button{transition:transform .1s,box-shadow .2s,filter .2s;-webkit-tap-highlight-color:transparent}
+    button:active,button.fb-tap{transform:scale(.95);filter:brightness(1.6);box-shadow:0 0 14px rgba(56,189,248,.9)!important}
+    button.fb-wait{box-shadow:0 0 0 2px #f59e0b,0 0 16px #f59e0b!important;animation:fbPulse .8s infinite alternate}
+    button.fb-ok{box-shadow:0 0 0 2px #10b981,0 0 18px #10b981!important}
+    button.fb-warn{box-shadow:0 0 0 2px #facc15,0 0 18px #facc15!important}
+    button.fb-err{box-shadow:0 0 0 2px #ef4444,0 0 18px #ef4444!important}
+    @keyframes fbPulse{from{filter:brightness(1)}to{filter:brightness(1.55)}}`;
+  document.head.appendChild(css);
+  // capture: jalan sebelum onclick, supaya sendHartFrame tahu tombol asalnya
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    btn.classList.add('fb-tap');
+    setTimeout(() => btn.classList.remove('fb-tap'), 180);
+    window._activeBtn = btn;
+    setTimeout(() => { window._activeBtn = null; }, 0);
   }, true);
 })();
