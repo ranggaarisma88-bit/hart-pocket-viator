@@ -74,22 +74,11 @@ function sendHartFrame(frameBytes, label) {
 }
 let _lastScanTs = 0;
 function scanHartDevice() {
-  const wasPolling = typeof pollTimer !== 'undefined' && pollTimer !== null;
-  if (wasPolling && typeof toggleLivePoll === 'function') toggleLivePoll();
+  window._hartSyncStep = 1;
   sendHartFrame(window.HART.buildShortFrame(0), 'Cmd 0 Read Unique ID');
-  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Read Range/Damp'), 750);
-  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(14), 'Cmd 14 Read Sensor Limits'), 1550);
-  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(13), 'Cmd 13 Read Tag/Desc'), 2350);
-  setTimeout(() => sendHartFrame(window.HART.buildLongFrame(20), 'Cmd 20 Read Long Tag'), 3150);
-  setTimeout(() => {
-    const uslEl = document.getElementById('uslRead');
-    if (uslEl && uslEl.textContent.trim() === '---') {
-      sendHartFrame(window.HART.buildLongFrame(14), 'Cmd 14 Retry Sensor Limits');
-    }
-  }, 3950);
-  setTimeout(() => {
-    if (wasPolling && typeof toggleLivePoll === 'function' && !pollTimer) toggleLivePoll();
-  }, 4600);
+  if (typeof pollTimer === 'undefined' || !pollTimer) {
+    setTimeout(() => { if (typeof toggleLivePoll === 'function' && !pollTimer) toggleLivePoll(); }, 800);
+  }
 }
 function readLiveVars() { sendHartFrame(window.HART.buildLongFrame(3), 'Cmd 3 Live PV/mA'); }
 function readRange() { sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Read Range/Damp'); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(14), 'Cmd 14 Read Sensor Limits'), 550); }
@@ -262,6 +251,8 @@ window.addEventListener('load', () => {
 
 
 window.resetAllDeviceUI = function() {
+  window._ltagDone = false;
+  window._hartSyncStep = 0;
   const dashIds = [
     'pvVal', 'pvUnit', 'maVal', 'pctVal', 'lrvRead', 'urvRead',
     'svVal', 'tvVal', 'qvVal', 'dampRead', 'uslRead', 'minSpanRead', 'tfRead'
