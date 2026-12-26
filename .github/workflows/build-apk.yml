@@ -44,6 +44,7 @@ jobs:
             rsvg-convert -w $sz -h $sz icon.svg -o "$dir/ic_launcher_foreground.png"
           done
           sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.BLUETOOTH" \/>\n    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" \/>\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" \/>\n    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" \/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" \/>/g' android/app/src/main/AndroidManifest.xml
+          sed -i 's|<application|<uses-permission android:name="android.permission.VIBRATE" />\n    <application|' $(find . -name AndroidManifest.xml)
           VER_CODE=$((10 + ${{ github.run_number }}))
           APP_VER="1.0.${{ github.run_number }}"
           sed -i "s/versionCode [0-9]\+/versionCode $VER_CODE/g" android/app/build.gradle
