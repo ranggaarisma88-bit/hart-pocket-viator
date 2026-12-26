@@ -72,9 +72,9 @@ function sendHartFrame(frameBytes, label) {
   log(`TX (${label}): ${toHex(frameBytes)}`);
   bt.write(frameBytes.buffer, () => {}, err => log('TX Error: ' + err));
 }
-function scanHartDevice() { sendHartFrame(window.HART.buildShortFrame(0), 'Cmd 0 Identity'); setTimeout(readRange, 550); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(13), 'Cmd 13 Read Tag'), 1100); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(20), 'Cmd 20 Read Long Tag'), 1600); }
+function scanHartDevice() { sendHartFrame(window.HART.buildShortFrame(0), 'Cmd 0 Identity'); setTimeout(readRange, 550); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(13), 'Cmd 13 Read Tag'), 1100); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(20), 'Cmd 20 Read Long Tag'), 1600); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(14), 'Cmd 14 Read Sensor Limits'), 2100); }
 function readLiveVars() { sendHartFrame(window.HART.buildLongFrame(3), 'Cmd 3 Live PV/mA'); }
-function readRange() { sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Read Range/Damp'); }
+function readRange() { sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Read Range/Damp'); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(14), 'Cmd 14 Read Sensor Limits'), 550); }
 function writeTag() {
   const tag = document.getElementById('inTag').value.trim();
   if (!tag) { log('Enter Tag Name (max 8 chars).'); return; }
@@ -181,6 +181,18 @@ function handleHartFrame(f) {
     const selUnit = document.getElementById('selUnit');
     if (selUnit) selUnit.value = String(currentUnitCode);
   }
+
+  if (f.cmd === 14 && f.data.length >= 16) {
+    const sUnit = window.HART_UNITS[f.data[3]] || "";
+    const usl = window.HART.bytesToFloat([f.data[4], f.data[5], f.data[6], f.data[7]]);
+    const lsl = window.HART.bytesToFloat([f.data[8], f.data[9], f.data[10], f.data[11]]);
+    const minSpan = window.HART.bytesToFloat([f.data[12], f.data[13], f.data[14], f.data[15]]);
+    const uslEl = document.getElementById("uslRead");
+    const spanEl = document.getElementById("minSpanRead");
+    if (uslEl) uslEl.textContent = `${lsl.toFixed(2)} / ${lsl.toFixed(2)} ${sUnit}`.trim();
+    if (spanEl) spanEl.textContent = `${minSpan.toFixed(2)} ${sUnit}`.trim();
+  }
+
 }
 document.addEventListener('deviceready', () => { populateUnitSelect(); refreshBtDevices(); }, false);
 window.addEventListener('load', () => { populateUnitSelect(); setTimeout(refreshBtDevices, 800); });
