@@ -18,6 +18,23 @@ function toHex(arr) {
 function getBt() {
   return window.bluetoothSerial || (window.cordova && window.cordova.plugins && window.cordova.plugins.bluetoothSerial);
 }
+// Port aktif: FXA195 (USB) atau Viator (Bluetooth)
+let activePort = null;
+function getPort() {
+  if (isConnected && activePort) return activePort;
+  const sel = document.getElementById('btSelect');
+  return (sel && sel.value === 'usb:fxa195') ? window.FXA195 : getBt();
+}
+function addUsbOption(keep) {
+  const sel = document.getElementById('btSelect');
+  if (!sel || !window.FXA195) return;
+  if (!Array.from(sel.options || []).some(o => o.value === 'usb:fxa195')) {
+    const opt = document.createElement('option');
+    opt.value = 'usb:fxa195'; opt.textContent = 'E+H FXA195 (USB)';
+    sel.appendChild(opt);
+  }
+  if (keep) sel.value = 'usb:fxa195';
+}
 function populateUnitSelect() {
   const sel = document.getElementById('selUnit');
   if (!sel) return;
@@ -35,6 +52,8 @@ function ensureUnitOption(code) {
 }
 function refreshBtDevices(btn) {
   const bt = getBt();
+  const keepUsb = (document.getElementById('btSelect') || {}).value === 'usb:fxa195';
+  addUsbOption(keepUsb);
   if (!bt) { log('Bluetooth plugin ready on Android APK.'); btnResult(btn, 'err'); return; }
   btnWait(btn);
   bt.list(devices => {
@@ -46,6 +65,7 @@ function refreshBtDevices(btn) {
       if ((d.name || '').toLowerCase().includes('viator')) opt.selected = true;
       sel.appendChild(opt);
     });
+    addUsbOption(keepUsb);
     log(`Found ${devices.length} paired device(s).`);
     btnResult(btn, devices.length ? 'ok' : 'warn');
     if (btn) notify(`${devices.length} perangkat ter-pairing`, devices.length ? 'ok' : 'warn');
@@ -63,17 +83,17 @@ function setConnState(state) {
   if (state && !pollTimer) setTimeout(() => { if (!pollTimer) toggleLivePoll(); }, 1800);
 }
 function toggleConnect() {
-  const bt = getBt();
+  const bt = getPort();
   if (!bt) { log('Requires Android APK.'); return; }
   if (isConnected) { bt.disconnect(() => { setConnState(false); log('Disconnected.'); }, err => log('Err: ' + err)); return; }
   const addr = document.getElementById('btSelect').value;
-  if (!addr) { log('Select MACTekViator0894 first.'); return; }
+  if (!addr) { log('Pilih Viator atau FXA195 dulu.'); return; }
   log(`Connecting to ${addr}...`);
   btnWait(document.getElementById('btnConnect'));
   bt.connect(addr, () => {
-    setConnState(true); log('Connected to Viator!');
+    activePort = bt; setConnState(true); log(`Connected: ${addr}`);
     btnResult(document.getElementById('btnConnect'), 'ok');
-    bt.subscribeRawData(raw => window.HART.parseFrames(new Uint8Array(raw)).forEach(onHartFrame), err => log('RX Error: ' + err));
+    bt.subscribeRawData(raw => window.HART.parseFrames(new Uint8Array(raw)).forEach(onHartFrame), err => { log('RX Error: ' + err); if (bt === window.FXA195) { setConnState(false); notify('Koneksi USB terputus', 'err'); } });
     window.HART.longAddr = null;
     setTimeout(scanHartDevice, 450); // Cmd 13/15/14/3 menyusul setelah balasan Cmd 0
   }, err => { setConnState(false); btnResult(document.getElementById('btnConnect'), 'err'); log('Connect failed: ' + JSON.stringify(err)); });
@@ -90,7 +110,7 @@ function frameCmd(frame) {
 }
 function sendHartFrame(frameBytes, label) {
   const btn = window._activeBtn;
-  if (!getBt() || !isConnected) { log('Not connected to Viator.'); btnResult(btn, 'err'); notify('Belum terhubung ke Viator', 'err'); return; }
+  if (!getPort() || !isConnected) { log('Not connected to Viator.'); btnResult(btn, 'err'); notify('Belum terhubung ke modem HART', 'err'); return; }
   const key = toHex(frameBytes), cmd = frameCmd(frameBytes);
   const btns = [];
   _txQueue = _txQueue.filter(j => { if (j.key !== key) return true; btns.push(...j.btns); return false; }); // buang duplikat yang masih antre
@@ -112,7 +132,7 @@ function pumpTxQueue() {
   _txBusy = job;
   log(`TX (${job.label}): ${toHex(job.frame)}`);
   job.timer = setTimeout(() => finishTx(false), job.timeout);
-  getBt().write(job.frame.buffer, () => {}, err => { log('TX Error: ' + err); finishTx(false); });
+  getPort().write(job.frame.buffer, () => {}, err => { log('TX Error: ' + err); finishTx(false); });
 }
 function finishTx(ok, respCode) {
   const job = _txBusy;
