@@ -82,38 +82,70 @@
           <div id="trexPendingInfo" style="font-size:11px;color:#94a3b8">Edit parameter lalu tekan SEND</div>
         </div>
         <div style="display:flex;gap:6px">
+          <button id="btnReadAllCfg" class="btn-outline" style="padding:8px 10px;font-size:11px" onclick="scanHartDevice()">Read All</button>
           <button id="btnDiscardTrex" class="btn-outline" style="padding:8px 10px;font-size:11px;display:none" onclick="discardConfigChanges()">Discard</button>
-          <button id="btnSendTrex" class="btn-outline" style="padding:8px 14px;font-size:12px;font-weight:700;min-width:95px" onclick="sendConfigBatch()">SEND</button>
+          <button id="btnSendTrex" class="btn-outline" style="padding:8px 14px;font-size:12px;font-weight:700;min-width:86px" onclick="sendConfigBatch()">SEND</button>
         </div>
       </div>
     </div>
+
     <div class="card">
-      <div class="ctitle"><span>1. Tag &amp; Engineering Unit</span></div>
-      <div class="row" style="margin-bottom:8px"><input type="text" id="inTag" maxlength="8" placeholder="Short Tag (8 chars)" /><button class="btn-primary" style="min-width:102px" onclick="writeTag()">Write Tag</button></div>
-      <div class="row" style="margin-bottom:8px"><input type="text" id="inLongTag" maxlength="32" placeholder="HART 7 Long Tag (32 chars)" /><button class="btn-green" style="min-width:102px" onclick="writeHart7LongTag()">HART 7 Tag</button></div>
-      <div class="row"><select id="selUnit"></select><button class="btn-primary" style="min-width:102px" onclick="writeUnit()">Write Unit</button></div>
-    </div>
-    <div class="card">
-      <div class="ctitle"><span>2. Range Values (LRV / URV)</span></div>
-      <div class="g2" style="margin-bottom:8px">
-        <div><div class="mlbl" style="margin-bottom:4px">LRV (4 mA)</div><input type="number" step="any" id="inLrv" value="" placeholder="---" /></div>
-        <div><div class="mlbl" style="margin-bottom:4px">URV (20 mA)</div><input type="number" step="any" id="inUrv" value="" placeholder="---" /></div>
+      <div class="card-title"><span>1. Tag &amp; Engineering Unit</span></div>
+      <div style="margin-bottom:8px">
+        <div class="nlbl" style="margin-bottom:4px">SHORT TAG (8 CHARS)</div>
+        <input type="text" id="inTag" maxlength="8" placeholder="Short Tag (8 chars)" />
       </div>
-      <div class="g2"><button class="btn-outline" style="width:100%" onclick="readRange()">Read Range</button><button class="btn-primary" style="width:100%" onclick="writeRange()">Write Range</button></div>
+      <div style="margin-bottom:8px">
+        <div class="nlbl" style="margin-bottom:4px">HART 7 LONG TAG (32 CHARS)</div>
+        <input type="text" id="inLongTag" maxlength="32" placeholder="HART 7 Long Tag (32 chars)" />
+      </div>
+      <div>
+        <div class="nlbl" style="margin-bottom:4px">ENGINEERING UNIT</div>
+        <select id="selUnit"></select>
+      </div>
     </div>
+
     <div class="card">
-      <div class="ctitle"><span>3. Damping</span></div>
-      <div class="row"><input type="number" step="any" id="inDamp" placeholder="Damping (sec)" /><button class="btn-primary" style="min-width:110px" onclick="writeDamping()">Write Damp</button></div>
+      <div class="card-title"><span>2. Range Values (LRV / URV)</span></div>
+      <div class="g2" style="margin-bottom:4px">
+        <div>
+          <div class="nlbl" style="margin-bottom:4px">LRV (4 MA)</div>
+          <input type="number" step="any" id="inLrv" placeholder="---" />
+        </div>
+        <div>
+          <div class="nlbl" style="margin-bottom:4px">URV (20 MA)</div>
+          <input type="number" step="any" id="inUrv" placeholder="---" />
+        </div>
+      </div>
     </div>
+
     <div class="card">
-      <div class="ctitle"><span>4. Transfer Function</span><span id="tfRead" style="color:#00d2ff">---</span></div>
-      <div class="row"><select id="selTf"><option value="0">Linear (0)</option><option value="1">Square Root &radic; (1)</option></select><button class="btn-primary" style="min-width:110px" onclick="writeTransferFunc()">Write Func</button></div>
+      <div class="card-title"><span>3. Damping &amp; Transfer Function</span></div>
+      <div style="margin-bottom:8px">
+        <div class="nlbl" style="margin-bottom:4px">DAMPING TIME (SEC)</div>
+        <input type="number" step="any" id="inDamp" placeholder="Damping (sec)" />
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <span class="nlbl">TRANSFER FUNCTION</span>
+          <span id="tfRead" style="font-size:11px;font-weight:700;color:#00d2ff">---</span>
+        </div>
+        <select id="selTF">
+          <option value="0">Linear</option>
+          <option value="1">Square Root</option>
+        </select>
+      </div>
     </div>
+
     <div class="card">
-      <div class="ctitle"><span>5. Loop Digital / Polling Addr</span><span id="loopModeRead" style="color:#10b981">ANALOG (0)</span></div>
-      <div class="row"><input type="number" id="inPollAddr" min="0" max="63" placeholder="0=Analog | 1-63=Digital Loop" /><button class="btn-green" style="min-width:110px" onclick="writePollingAddress()">Set Addr</button></div>
+      <div class="card-title"><span>4. Loop Digital / Polling Addr</span><span id="loopModeRead" style="color:#10b981">ANALOG (0)</span></div>
+      <div class="row">
+        <input type="number" step="any" id="inPollAddr" min="0" max="63" placeholder="0=Analog | 1..63=Digital Loop" />
+        <button class="btn-green" style="min-width:110px" onclick="writePollingAddress()">Set Addr</button>
+      </div>
     </div>
   </div>
+
   <div id="tab-calib" class="tab-pane" style="display:none">
     <div class="card">
       <div class="ctitle"><span>1. Zero &amp; Span Calibration</span></div>

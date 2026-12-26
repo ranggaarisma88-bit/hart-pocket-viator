@@ -182,6 +182,10 @@ function handleHartFrame(f) {
     if (selUnit) {
       selUnit.value = String(currentUnitCode);
       selUnit.dispatchEvent(new Event('change'));
+      const cddBtn = selUnit.nextElementSibling && selUnit.nextElementSibling.querySelector('.cdd-btn');
+      if (cddBtn && selUnit.selectedOptions && selUnit.selectedOptions[0]) {
+        cddBtn.textContent = selUnit.selectedOptions[0].textContent;
+      }
     }
     const selTF = document.getElementById('selTF');
     if (selTF && (tf === 0 || tf === 1)) {
