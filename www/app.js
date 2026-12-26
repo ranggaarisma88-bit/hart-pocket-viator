@@ -74,20 +74,22 @@ function sendHartFrame(frameBytes, label) {
 }
 let _lastScanTs = 0;
 function scanHartDevice() {
-  const now = Date.now();
-  if (now - _lastScanTs < 3500) return;
-  _lastScanTs = now;
+  const wasPolling = typeof pollTimer !== 'undefined' && pollTimer !== null;
+  if (wasPolling && typeof toggleLivePoll === 'function') toggleLivePoll();
   sendHartFrame(window.HART.buildShortFrame(0), 'Cmd 0 Read Unique ID');
   setTimeout(() => sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Read Range/Damp'), 750);
   setTimeout(() => sendHartFrame(window.HART.buildLongFrame(14), 'Cmd 14 Read Sensor Limits'), 1550);
   setTimeout(() => sendHartFrame(window.HART.buildLongFrame(13), 'Cmd 13 Read Tag/Desc'), 2350);
   setTimeout(() => sendHartFrame(window.HART.buildLongFrame(20), 'Cmd 20 Read Long Tag'), 3150);
   setTimeout(() => {
-    const lrvEl = document.getElementById('lrvRead');
-    if (lrvEl && lrvEl.textContent.trim() === '---') {
-      sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Retry Range/Damp');
+    const uslEl = document.getElementById('uslRead');
+    if (uslEl && uslEl.textContent.trim() === '---') {
+      sendHartFrame(window.HART.buildLongFrame(14), 'Cmd 14 Retry Sensor Limits');
     }
   }, 3950);
+  setTimeout(() => {
+    if (wasPolling && typeof toggleLivePoll === 'function' && !pollTimer) toggleLivePoll();
+  }, 4600);
 }
 function readLiveVars() { sendHartFrame(window.HART.buildLongFrame(3), 'Cmd 3 Live PV/mA'); }
 function readRange() { sendHartFrame(window.HART.buildLongFrame(15), 'Cmd 15 Read Range/Damp'); setTimeout(() => sendHartFrame(window.HART.buildLongFrame(14), 'Cmd 14 Read Sensor Limits'), 550); }
@@ -239,3 +241,14 @@ window.forceSyncSelectUI = function(id, val) {
     if (btn && opt) btn.textContent = opt.textContent;
   }
 };
+
+function smartRefresh() {
+  const st = document.getElementById('btStatus');
+  const isConn = st && st.textContent.toUpperCase().includes('CONNECTED') && !st.textContent.toUpperCase().includes('DISCONNECTED');
+  if (isConn) {
+    if (typeof showToast === 'function') showToast('Refreshing HART device parameters...');
+    scanHartDevice();
+  } else {
+    if (typeof refreshBTDevices === 'function') refreshBTDevices();
+  }
+}
