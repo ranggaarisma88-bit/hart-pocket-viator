@@ -21,30 +21,33 @@ const HART_PROFILES = {
 };
 
 (function() {
+  // Kategori ditentukan dari unit PV; unit yang tidak dikenal tidak ditebak
   function getCat(u) {
-    u = (u || "").toLowerCase();
-    if (u.includes("°c") || u.includes("°f") || u.includes("kelvin") || u.includes("ohm")) return "temp";
-    if (u.includes("/s") || u.includes("/m") || u.includes("/h") || u.includes("gpm") || u.includes("lpm") || u.includes("kg/")) return "flow";
-    if (u === "%" || u === "m" || u === "mm" || u === "cm" || u === "ft" || u === "in") return "level";
-    return "press";
+    u = (u || "").replace("🔒", "").trim().toLowerCase();
+    if (/^(°c|°f|°r|k|ohm|kohm|mv)$/.test(u)) return "temp";
+    if (/^(inh2o(\(.*\))?|mmh2o(\(.*\))?|inhg|mmhg|fth2o|psi|bar|mbar|g\/cm²|kg\/cm²|pa|kpa|mpa|torr|atm)$/.test(u)) return "press";
+    if (/\/(s|min|h|d)$/.test(u) || /^(gpm|lpm|scfm)$/.test(u)) return "flow";
+    if (/^(%|m|mm|cm|ft|in|ft-in-16)$/.test(u)) return "level";
+    return null;
   }
 
+  function getMfrId() {
+    const name = window.deviceConfig && window.deviceConfig.mfr;
+    const id = name && Object.keys(window.HART_MFR).find(k => window.HART_MFR[k] === name);
+    return id ? Number(id) : window.HART.longAddr[0] & 0x3F;
+  }
+
+  let lastKey = "";
   function updateProfileCard() {
-    const st = document.getElementById("btStatus");
-    const conn = st && st.textContent.toUpperCase().includes("CONNECTED") && !st.textContent.toUpperCase().includes("DISCONNECTED");
     let card = document.getElementById("devProfileCard");
-    if (!conn || !window.HART || !window.HART.longAddr) {
+    const conn = typeof isConnected !== "undefined" && isConnected;
+    const brand = conn && window.HART && window.HART.longAddr ? HART_PROFILES[getMfrId()] : null;
+    const cat = brand ? getCat(document.getElementById("pvUnit")?.textContent) : null;
+    const spec = cat ? brand[cat] : null; // tidak ada profil = kartu disembunyikan
+    if (!spec) {
       if (card) card.style.display = "none";
       return;
     }
-    const mfrId = window.HART.longAddr[0] & 0x3F;
-    const brand = HART_PROFILES[mfrId];
-    if (!brand) {
-      if (card) card.style.display = "none";
-      return;
-    }
-    const cat = getCat(document.getElementById("pvUnit")?.textContent);
-    const spec = brand[cat] || brand.press;
     if (!card) {
       const cfg = document.getElementById("tab-config");
       if (!cfg) return;
@@ -54,10 +57,14 @@ const HART_PROFILES = {
       card.style.border = "1px solid rgba(56,189,248,0.35)";
       const bar = document.getElementById("trexSendBar");
       cfg.insertBefore(card, bar ? bar.nextSibling : cfg.firstChild);
+      lastKey = "";
     }
-    const rows = spec.rows.map(r => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);font-size:11px"><span style="color:#94a3b8">${r[0]}</span><span style="color:#e2e8f0;font-weight:600">${r[1]}</span></div>`).join("");
-    card.innerHTML = `<div class="card-title" style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:${brand.color}">INSTRUMENT PROFILE</span><span style="font-size:10px;color:${brand.color};font-weight:700">${brand.vendor}</span></div><div style="font-size:13px;font-weight:700;color:#f8fafc">${spec.models}</div><div style="font-size:11px;color:#94a3b8;margin-bottom:6px">${spec.cat}</div>${rows}<div style="margin-top:6px;font-size:10.5px;color:#fbbf24">Note: ${spec.note}</div>`;
     card.style.display = "block";
+    const key = brand.vendor + cat;
+    if (key === lastKey) return; // jangan gambar ulang jika tidak berubah
+    lastKey = key;
+    const rows = spec.rows.map(r => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);font-size:11px"><span style="color:#94a3b8">${r[0]}</span><span style="color:#e2e8f0;font-weight:600;text-align:right">${r[1]}</span></div>`).join("");
+    card.innerHTML = `<div class="card-title" style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="color:${brand.color}">PANDUAN SERI</span><span style="font-size:10px;color:${brand.color};font-weight:700">${brand.vendor}</span></div><div style="font-size:11px;color:#94a3b8">Contoh seri (model tidak dideteksi):</div><div style="font-size:13px;font-weight:700;color:#f8fafc">${spec.models}</div><div style="font-size:11px;color:#94a3b8;margin-bottom:6px">${spec.cat}</div>${rows}<div style="margin-top:6px;font-size:10.5px;color:#fbbf24">Note: ${spec.note}</div>`;
   }
 
   setInterval(updateProfileCard, 1200);
